@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/src/KevBlog.Api/KevBlog.Api.csproj",
+                "${workspaceFolder}/src/HBlog.Api/HBlog.Api.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/src/KevBlog.Api/KevBlog.Api.csproj",
+                "${workspaceFolder}/src/HBlog.Api/HBlog.Api.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/src/KevBlog.Api/KevBlog.Api.csproj"
+                "${workspaceFolder}/src/HBlog.Api/HBlog.Api.csproj"
             ],
             "problemMatcher": "$msCompile"
         },

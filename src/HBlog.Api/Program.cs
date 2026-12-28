@@ -9,8 +9,6 @@ using Scalar.AspNetCore;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using HBlog.Api.Middlewares;
-using HBlog.Api.ProblemDetails;
-using HBlog.Domain.Common.Exceptions;
 
 public class Program
 {
@@ -31,8 +29,6 @@ public class Program
             _connStr =
                 $"Server={m.Groups[3]};Port={m.Groups[4]};User Id={m.Groups[1]};Password={m.Groups[2]};Database={m.Groups[5]};sslmode=Prefer;Trust Server Certificate=true";
         }
-        Console.WriteLine("Token:" + _token);
-        Console.WriteLine("ConnectionString:" + _connStr);
     }
 
     private static async Task Main(string[] args)

@@ -28,6 +28,7 @@ namespace HBlog.Infrastructure.Extensions
             services.AddSingleton<PresenceTracker>();
 
             services.AddAutoMapper(o => o.AddProfile(typeof(AutoMapperProfiles)));
+            services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AutoMapperProfiles).Assembly));
 			return services;
         }
 

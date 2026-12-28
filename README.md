@@ -35,7 +35,7 @@ This project is for building my own blog using ASP.NET Web API and Blazor WebAss
 ## Getting started
 1. Clone the git repository.
 2. Turn on Docker Desktop.
-3. From the `src/` folder, start the Postgres and Web API containers: `docker compose up -d`.
+3. From the repository root, start the Postgres and Web API containers: `docker compose up -d`.
 4. Open the API docs:
    * Swagger UI: `http://localhost:8090/swagger/index.html`
    * Scalar: `http://localhost:8090/scalar/v1`

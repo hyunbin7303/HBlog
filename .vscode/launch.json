@@ -10,7 +10,7 @@
             "request": "launch",
             "preLaunchTask": "build",
             // If you have changed target frameworks, make sure to update the program path.
-            "program": "${workspaceFolder}/src/HBlog.Api/bin/Debug/net8.0/HBlog.Api.dll",
+            "program": "${workspaceFolder}/src/HBlog.Api/bin/Debug/net10.0/HBlog.Api.dll",
             "args": [],
             "cwd": "${workspaceFolder}/src/HBlog.Api",
             "stopAtEntry": false,
