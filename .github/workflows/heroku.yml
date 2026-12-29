@@ -30,9 +30,23 @@ jobs:
       - name: Test
         run: dotnet test src/HBlog.slnx --no-build --verbosity normal
 
+  admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
   deploy:
-    needs: build
-    if: ${{ github.event_name == 'push' && needs.build.result == 'success' }}
+    needs: [build, admin]
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 10
 

@@ -1,3 +1,10 @@
+FROM node:24-alpine AS admin
+WORKDIR /admin
+COPY ["admin/package.json", "admin/package-lock.json", "./"]
+RUN npm ci --no-audit --no-fund
+COPY admin/ .
+RUN npm run build
+
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
@@ -26,4 +33,5 @@ WORKDIR /app
 # memory grows with every upload until a 512 MB server is killed.
 ENV MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072
 COPY --from=publish /app/publish .
+COPY --from=admin /admin/dist ./wwwroot/admin
 CMD exec dotnet HBlog.Api.dll --urls "http://+:${PORT:-8080}"

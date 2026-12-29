@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 #nullable enable
 using HBlog.Api.Extensions;
 using HBlog.Infrastructure.Data;
@@ -40,7 +41,10 @@ public class Program
         var isProd = builder.Environment.IsProduction();
 
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-        builder.Services.AddControllers();
+        // Numbers are only numbers, never strings. This also keeps the OpenAPI description precise.
+        builder.Services.AddControllers()
+            .AddJsonOptions(o => o.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+        builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
         builder.Services.AddEndpointsApiExplorer();
 
 
@@ -94,6 +98,7 @@ public class Program
         app.UseAuthorization();
         app.UseMiddleware<CorrelationMiddleware>();
 		app.MapControllers();
+        app.UseAdminScreen();
 
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;

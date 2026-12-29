@@ -6,6 +6,7 @@ A small content API that hosts several independent sites. Each person writes on 
 * EF Core
 * PostgreSQL
 * .NET Aspire (`HBlog.AppHost`) for local orchestration
+* React, TypeScript and Vite for the admin screen (`admin/`)
 
 
 # Technology implementations
@@ -56,17 +57,35 @@ Files live in a publicly readable S3-compatible bucket. Docker Compose starts a 
 
 Without them the API still runs, but uploads return 503.
 
+## Admin screen
+`admin/` is where people write posts, build galleries, upload photos and manage their site. It is served by the API at `/admin`; the Docker image builds it in. Public sites are separate frontends that each person makes themselves.
+
+To work on it, start the API with Docker Compose, then:
+
+```
+cd admin
+npm install
+npm run dev      # http://localhost:5173/admin/
+npm test
+npm run types    # after changing the API: regenerates src/api/schema.d.ts
+```
+
+Set `API_URL` if the API is not at `http://localhost:8090`.
+
+The visual editor saves Markdown. Text with HTML tags or linked photos opens in Markdown mode, because the visual editor cannot keep those.
+
 ## Tests
 Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres and storage containers, so Docker must be running.
 
 ## Getting started
 1. Clone the git repository.
 2. Turn on Docker Desktop.
-3. From the repository root, start the Postgres and Web API containers: `docker compose up -d`.
-4. Open the API docs:
+3. From the repository root, start the containers: `docker compose up -d --build`.
+4. Open the admin screen at `http://localhost:8090/admin` and create an account.
+5. Open the API docs:
    * Swagger UI: `http://localhost:8090/swagger/index.html`
    * Scalar: `http://localhost:8090/scalar/v1`
-5. Get an authentication token by calling the `/account/login` endpoint with your seeded test user credentials.
+6. Get an authentication token by calling the `/account/login` endpoint with your seeded test user credentials.
 
 ### OAuth configuration
 The `/account/oauth/{provider}` endpoints validate ID tokens against a configured audience list. Set these before running the OAuth flows:
