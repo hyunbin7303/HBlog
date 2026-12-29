@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using HBlog.Infrastructure.Extensions;
-using HBlog.Domain.Params;
-using HBlog.Domain.Common;
 using HBlog.Application.Services;
 using HBlog.Contract.DTOs;
 
@@ -15,15 +13,6 @@ namespace HBlog.Api.Controllers
         public UsersController(IUserService userService)
         {
             _userService = userService;
-        }
-
-        [HttpGet("users")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetUsers([FromQuery]UserParams userParams)
-        {
-            userParams.CurrentUsername = User.GetUsername();
-            var users = await _userService.GetMembersAsync(userParams);
-            Response.AddPaginationHeader(new PaginationHeader(users.CurrentPage, users.PageSize, users.TotalCount, users.TotalPages));
-            return Ok(users);
         }
 
         [HttpGet("users/{username}")]

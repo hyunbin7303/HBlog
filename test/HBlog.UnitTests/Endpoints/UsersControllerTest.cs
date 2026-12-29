@@ -3,7 +3,6 @@ using HBlog.Application.Services;
 using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Entities;
-using HBlog.Domain.Params;
 using HBlog.TestUtilities;
 using HBlog.UnitTests.Mocks.Repositories;
 using Microsoft.AspNetCore.Mvc;

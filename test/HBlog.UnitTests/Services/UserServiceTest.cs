@@ -1,6 +1,5 @@
 ﻿using HBlog.Application.Services;
 using HBlog.Domain.Entities;
-using HBlog.Domain.Params;
 using HBlog.Domain.Repositories;
 using HBlog.TestUtilities;
 using HBlog.UnitTests.Mocks.Repositories;
@@ -17,19 +16,6 @@ namespace HBlog.UnitTests.Services
         public UserServiceTest()
         {
             _userService = new UserService(_mapper, _userRepositoryMock.Object);
-        }
-
-        [Test]
-        public async Task GetMembersAsync_ExistingUser_ReturnPageList()
-        {
-            string username = "kevin0";
-            UserParams userParams = new UserParams { Gender = "male", PageNumber=0, PageSize = 5 };
-            userParams.CurrentUsername = username;
-
-            var result = await _userService.GetMembersAsync(userParams);
-
-            Assert.That(result, Is.Not.Null);
-            _userRepositoryMock.Verify(x => x.GetUserByUsernameAsync(username), Times.Once);
         }
 
         [Test]

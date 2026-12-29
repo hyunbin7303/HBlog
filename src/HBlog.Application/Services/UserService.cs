@@ -1,9 +1,7 @@
 ﻿using AutoMapper;
 using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
-using HBlog.Domain.Common;
 using HBlog.Domain.Entities;
-using HBlog.Domain.Params;
 using HBlog.Domain.Repositories;
 
 namespace HBlog.Application.Services
@@ -15,30 +13,6 @@ namespace HBlog.Application.Services
         {
             this._userRepository = userRepository;
         }   
-
-        public async Task<PageList<UserDto>> GetMembersAsync(UserParams userParams)
-        {
-            User user = await _userRepository.GetUserByUsernameAsync(userParams.CurrentUsername);
-            if (string.IsNullOrEmpty(userParams.Gender))
-                userParams.Gender = user.Gender == "male" ? "female" : "male";
-
-            var usersList = await _userRepository.GetUsersAsync();
-            usersList = usersList.Where(x => x.UserName != userParams.CurrentUsername);
-            usersList = usersList.Where(x => x.Gender == userParams.Gender);
-
-            var minDob = DateTime.Today.AddYears(-userParams.MaxAge - 1);
-            var maxDob = DateTime.Today.AddYears(-userParams.MinAge);
-            usersList = usersList.Where(x => x.DateOfBirth >= minDob && x.DateOfBirth <= maxDob);
-
-            usersList = userParams.OrderBy switch
-            {
-                "created" => usersList.OrderByDescending(x => x.Created),
-                _ => usersList.OrderByDescending(x => x.LastActive)
-            };
-
-            var members = _mapper.Map<IEnumerable<UserDto>>(usersList);
-            return PageList<UserDto>.CreateAsync(members, userParams.PageNumber, userParams.PageSize);
-        }
 
         public async Task<ServiceResult<UserDto>> GetMembersByUsernameAsync(string username)
         {
