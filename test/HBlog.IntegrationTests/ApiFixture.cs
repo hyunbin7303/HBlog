@@ -60,7 +60,7 @@ public class ApiFixture
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", account.Token);
 
         var id = await QueryAsync(db => db.Users.Where(u => u.UserName == name).Select(u => u.Id).SingleAsync());
-        return new TestUser(id, email, client);
+        return new TestUser(id, name, email, client);
     }
 
     public static async Task<T> QueryAsync<T>(Func<AppDbContext, Task<T>> query)
@@ -70,7 +70,7 @@ public class ApiFixture
     }
 }
 
-public sealed record TestUser(Guid Id, string Email, HttpClient Client)
+public sealed record TestUser(Guid Id, string Name, string Email, HttpClient Client)
 {
     public async Task<SiteDto> CreateSiteAsync()
     {

@@ -15,10 +15,14 @@ namespace HBlog.Api.Controllers
             _userService = userService;
         }
 
+        /// <summary>Returns your own profile; other people's are not visible.</summary>
         [HttpGet("users/{username}")]
         public async Task<ActionResult<AccountDto>> GetUser(string username)
         {
-            var user = await _userService.GetMembersByUsernameAsync(username);
+            if (!string.Equals(username, User.GetUsername(), StringComparison.OrdinalIgnoreCase))
+                return NotFound($"Input user: {username} cannot find.");
+
+            var user = await _userService.GetMembersByUsernameAsync(User.GetUsername());
             if (user.Value is null)
                 return NotFound($"Input user: {username} cannot find.");
 
