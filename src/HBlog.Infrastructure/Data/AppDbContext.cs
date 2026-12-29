@@ -17,9 +17,13 @@ namespace HBlog.Infrastructure.Data
         {
         }
 
+        public DbSet<Site> Sites { get; set; }
+        public DbSet<Membership> Memberships { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
             modelBuilder.Entity<User>(b =>
             {

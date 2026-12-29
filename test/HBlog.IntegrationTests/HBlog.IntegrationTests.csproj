@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HBlog.Infrastructure\HBlog.Infrastructure.csproj" />
-    <ProjectReference Include="..\HBlog.UnitTests\HBlog.UnitTests.csproj" />
+    <ProjectReference Include="..\..\src\HBlog.Api\HBlog.Api.csproj" />
   </ItemGroup>
 
 </Project>

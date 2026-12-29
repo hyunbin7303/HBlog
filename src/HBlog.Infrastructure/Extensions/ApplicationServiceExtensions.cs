@@ -13,6 +13,7 @@ namespace HBlog.Infrastructure.Extensions
         public static IServiceCollection AddApplicationServices(this IServiceCollection services){
 
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<ISiteRepository, SiteRepository>();
 
             services.AddScoped<IUserService, UserService>();
 

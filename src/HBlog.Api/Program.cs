@@ -76,11 +76,9 @@ public class Program
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
         var app = builder.Build();
-        app.UseDeveloperExceptionPage();
+        app.UseExceptionHandler();
         app.UseSwagger();
         app.UseSwaggerUI();
-        if (isProd)
-            app.UseExceptionHandler("/Error");
 
         // Add Scalar for OpenApi
         app.MapOpenApi();

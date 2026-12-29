@@ -64,6 +64,29 @@ namespace HBlog.Infrastructure.Migrations
                     b.ToTable("UserRole", (string)null);
                 });
 
+            modelBuilder.Entity("HBlog.Domain.Entities.Membership", b =>
+                {
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("SiteId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Memberships", (string)null);
+                });
+
             modelBuilder.Entity("HBlog.Domain.Entities.Photo", b =>
                 {
                     b.Property<int>("Id")
@@ -89,6 +112,35 @@ namespace HBlog.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Photos");
+                });
+
+            modelBuilder.Entity("HBlog.Domain.Entities.Site", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Sites", (string)null);
                 });
 
             modelBuilder.Entity("HBlog.Domain.Entities.User", b =>
@@ -296,6 +348,25 @@ namespace HBlog.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HBlog.Domain.Entities.Membership", b =>
+                {
+                    b.HasOne("HBlog.Domain.Entities.Site", "Site")
+                        .WithMany("Memberships")
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HBlog.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Site");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HBlog.Domain.Entities.Photo", b =>
                 {
                     b.HasOne("HBlog.Domain.Entities.User", "User")
@@ -346,6 +417,11 @@ namespace HBlog.Infrastructure.Migrations
             modelBuilder.Entity("HBlog.Domain.Entities.AppRole", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("HBlog.Domain.Entities.Site", b =>
+                {
+                    b.Navigation("Memberships");
                 });
 
             modelBuilder.Entity("HBlog.Domain.Entities.User", b =>
