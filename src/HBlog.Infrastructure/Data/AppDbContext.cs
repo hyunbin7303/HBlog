@@ -2,6 +2,7 @@ using HBlog.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace HBlog.Infrastructure.Data
 {
@@ -19,6 +20,16 @@ namespace HBlog.Infrastructure.Data
 
         public DbSet<Site> Sites { get; set; }
         public DbSet<Membership> Memberships { get; set; }
+        public DbSet<Entry> Entries { get; set; }
+        public DbSet<Tag> Tags { get; set; }
+
+        // Dates are written in UTC but the columns do not record that. Marking them on read
+        // makes the JSON end in "Z", so browsers do not treat them as local time.
+        protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+            => builder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+
+        private sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
+            v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

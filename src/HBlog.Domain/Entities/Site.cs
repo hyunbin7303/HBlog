@@ -33,6 +33,10 @@ public class Site : BaseEntity<Guid>
         if (name.Length is 0 or > NameMaxLength)
             throw new DomainException($"Site name must be between 1 and {NameMaxLength} characters");
 
+        // Site slugs identify a site in API addresses, so they stay plain ASCII.
+        if (slug is null || !slug.All(char.IsAscii))
+            throw new DomainException("Site slug may only contain a-z, 0-9 and hyphens");
+
         Slug = Slug.FromValue(slug);
         Name = name;
         UpdatedAt = DateTime.UtcNow;

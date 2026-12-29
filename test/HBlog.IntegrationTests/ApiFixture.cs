@@ -10,6 +10,9 @@ using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
 
+// Every test signs up its own users and sites, so they do not disturb each other.
+[assembly: Parallelizable(ParallelScope.Fixtures)]
+
 namespace HBlog.IntegrationTests;
 
 /// <summary>Runs the real API against one throwaway Postgres container for the whole test run.</summary>

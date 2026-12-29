@@ -2,7 +2,6 @@ using HBlog.Domain.Entities;
 using HBlog.Domain.Repositories;
 using HBlog.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace HBlog.Infrastructure.Repositories;
 
@@ -33,16 +32,5 @@ public class SiteRepository(AppDbContext context) : ISiteRepository
             .OrderBy(m => m.CreatedAt)
             .ToListAsync(ct);
 
-    public async Task<bool> TrySaveAsync(CancellationToken ct)
-    {
-        try
-        {
-            await context.SaveChangesAsync(ct);
-            return true;
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            return false;
-        }
-    }
+    public Task<bool> TrySaveAsync(CancellationToken ct) => context.TrySaveChangesAsync(ct);
 }

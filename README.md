@@ -33,6 +33,14 @@ Everything belongs to a site, and people reach a site through a membership:
 
 Every route containing `{siteId}` must carry `[RequireSiteRole(...)]`; a test fails if one does not. People who are not members get a 404.
 
+## Content
+A site holds two kinds of entry: **posts** and **galleries**. Both have Markdown text, tags, and an ordered list of videos with captions.
+
+* New entries are drafts. `POST .../publish` and `POST .../unpublish` switch them.
+* `PUT` replaces the whole entry. Only the slug is kept when it is left out.
+* Videos are YouTube or Vimeo links. Responses include an `embedUrl` that is safe to put in an iframe.
+* Every lookup of content takes the site id as well as the content id.
+
 ## Tests
 Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres container, so Docker must be running.
 

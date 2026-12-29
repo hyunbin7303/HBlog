@@ -1,7 +1,6 @@
 using HBlog.Api.Authorization;
 using HBlog.Application.Commands.Sites;
 using HBlog.Application.Queries.Sites;
-using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Entities;
 using HBlog.Infrastructure.Extensions;
@@ -33,10 +32,7 @@ public class SitesController(IMediator mediator) : BaseApiController
     [HttpGet("sites/{siteId:guid}")]
     [RequireSiteRole(SiteRole.Editor)]
     public async Task<ActionResult<SiteDto>> Get(Guid siteId, CancellationToken ct)
-    {
-        var result = await mediator.Send(new GetSiteQuery(siteId, User.GetUserId()), ct);
-        return result.IsSuccess ? result.Value : Failure(result.Error, result.Message);
-    }
+        => ToResponse(await mediator.Send(new GetSiteQuery(siteId, User.GetUserId()), ct));
 
     [HttpPut("sites/{siteId:guid}")]
     [RequireSiteRole(SiteRole.Owner)]
@@ -63,16 +59,4 @@ public class SitesController(IMediator mediator) : BaseApiController
     [RequireSiteRole(SiteRole.Owner)]
     public async Task<ActionResult> RemoveMember(Guid siteId, Guid userId, CancellationToken ct)
         => ToResponse(await mediator.Send(new RemoveMemberCommand(siteId, userId), ct));
-
-    private ActionResult ToResponse(ServiceResult result)
-        => result.IsSuccess ? NoContent() : Failure(result.Error, result.Message);
-
-    private ObjectResult Failure(ServiceError error, string message) => Problem(
-        detail: message,
-        statusCode: error switch
-        {
-            ServiceError.NotFound => StatusCodes.Status404NotFound,
-            ServiceError.Conflict => StatusCodes.Status409Conflict,
-            _ => StatusCodes.Status400BadRequest,
-        });
 }

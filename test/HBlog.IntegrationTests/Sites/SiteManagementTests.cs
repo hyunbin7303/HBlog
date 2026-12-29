@@ -70,6 +70,7 @@ public class SiteManagementTests
     [TestCase("   ", "ok-slug")]
     [TestCase("Name", "Not A Slug")]
     [TestCase("Name", "")]
+    [TestCase("Name", "서울")]
     public async Task Invalid_site_details_are_rejected(string name, string slug)
     {
         var owner = await ApiFixture.SignUpAsync();

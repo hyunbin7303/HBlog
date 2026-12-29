@@ -1,4 +1,5 @@
 using HBlog.Application.Automapper;
+using HBlog.Application.Queries.Entries;
 using HBlog.Application.Services;
 using HBlog.Domain.Repositories;
 using HBlog.Infrastructure.Helpers;
@@ -14,6 +15,8 @@ namespace HBlog.Infrastructure.Extensions
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ISiteRepository, SiteRepository>();
+            services.AddScoped<IEntryRepository, EntryRepository>();
+            services.AddScoped<IEntryReader, EntryReader>();
 
             services.AddScoped<IUserService, UserService>();
 

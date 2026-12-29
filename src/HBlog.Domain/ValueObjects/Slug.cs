@@ -1,13 +1,15 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using HBlog.Domain.Common;
 using HBlog.Domain.Common.Exceptions;
 
 namespace HBlog.Domain.ValueObjects;
 
+/// <summary>URL-friendly name. Letters from any alphabet are allowed, so titles do not have to be in English.</summary>
 public sealed partial class Slug : IEquatable<Slug>
 {
     public string Value { get; }
-    private const int MaxLength = 200;
+    public const int MaxLength = 200;
 
     private Slug(string value)
     {
@@ -22,7 +24,10 @@ public sealed partial class Slug : IEquatable<Slug>
         var slug = GenerateSlug(input);
         
         if (slug.Length > MaxLength)
-            slug = slug[..MaxLength];
+            slug = slug[..MaxLength].Trim('-');
+
+        if (slug.Length == 0)
+            throw new DomainException("Cannot create a slug without any letters or numbers");
 
         return new Slug(slug);
     }
@@ -33,14 +38,14 @@ public sealed partial class Slug : IEquatable<Slug>
             throw new DomainException("Slug cannot be empty");
             
         if (!IsValidSlug(slugValue))
-            throw new DomainException("Invalid slug format. Use lowercase letters, numbers, and hyphens only");
+            throw new DomainException("Invalid slug format. Use lowercase letters, numbers, and hyphens only, up to 200 characters");
 
         return new Slug(slugValue);
     }
 
     private static string GenerateSlug(string input)
     {
-        var slug = input.ToLowerInvariant();
+        var slug = input.Normalize(NormalizationForm.FormC).ToLowerInvariant();
         slug = SlugRegex().Replace(slug, "");
         slug = WhitespaceRegex().Replace(slug, "-");
         slug = slug.Trim('-');
@@ -49,16 +54,19 @@ public sealed partial class Slug : IEquatable<Slug>
 
     private static bool IsValidSlug(string value)
     {
-        return ValidSlugRegex().IsMatch(value);
+        return value.Length <= MaxLength
+            && value.IsNormalized(NormalizationForm.FormC)
+            && value == value.ToLowerInvariant()
+            && ValidSlugRegex().IsMatch(value);
     }
 
-    [GeneratedRegex(@"[^a-z0-9\s-]")]
+    [GeneratedRegex(@"[^\p{L}\p{M}\p{N}\s-]")]
     private static partial Regex SlugRegex();
     
     [GeneratedRegex(@"[\s-]+")]
     private static partial Regex WhitespaceRegex();
     
-    [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
+    [GeneratedRegex(@"\A[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*\z")]
     private static partial Regex ValidSlugRegex();
 
     public bool Equals(Slug? other)
