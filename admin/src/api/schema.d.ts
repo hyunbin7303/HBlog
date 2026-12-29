@@ -1374,6 +1374,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/password-resets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Creates a link for someone who is locked out. Only for administrators: a site owner could
+         *     otherwise take over a member's account, along with that person's own sites.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordResetCreateDto"];
+                    "text/json": components["schemas"]["PasswordResetCreateDto"];
+                    "application/*+json": components["schemas"]["PasswordResetCreateDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PasswordResetCreatedDto"];
+                        "application/json": components["schemas"]["PasswordResetCreatedDto"];
+                        "text/json": components["schemas"]["PasswordResetCreatedDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Says whose password a link changes. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordResetTokenDto"];
+                    "text/json": components["schemas"]["PasswordResetTokenDto"];
+                    "application/*+json": components["schemas"]["PasswordResetTokenDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PasswordResetAccountDto"];
+                        "application/json": components["schemas"]["PasswordResetAccountDto"];
+                        "text/json": components["schemas"]["PasswordResetAccountDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/password-resets/use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets the new password and signs the account out everywhere. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordResetUseDto"];
+                    "text/json": components["schemas"]["PasswordResetUseDto"];
+                    "application/*+json": components["schemas"]["PasswordResetUseDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sites": {
         parameters: {
             query?: never;
@@ -1793,6 +1924,8 @@ export interface components {
             email?: string;
             token?: string;
             refreshToken?: string;
+            /** @description Whether this person looks after the server. */
+            isAdmin?: boolean;
         };
         AllowedOriginsDto: {
             origins: string[];
@@ -2030,6 +2163,28 @@ export interface components {
             page: number;
             /** Format: int32 */
             pageSize: number;
+        };
+        PasswordResetAccountDto: {
+            userName: string;
+        };
+        PasswordResetCreatedDto: {
+            userName: string;
+            email: null | string;
+            /** @description Shown only this once. */
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PasswordResetCreateDto: {
+            /** @description Username or email. */
+            account: string;
+        };
+        PasswordResetTokenDto: {
+            token: string;
+        };
+        PasswordResetUseDto: {
+            token: string;
+            password: string;
         };
         Photo: {
             /** Format: int32 */

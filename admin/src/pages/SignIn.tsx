@@ -75,7 +75,7 @@ export function SignIn({ username, invite, onDone }: { username?: string; invite
         <button className="quiet" onClick={() => { setCreating(!creating); setError(null); }}>
           {creating ? 'I already have an account' : 'Create an account'}
         </button>
-      ) : <p className="muted">New here? Ask a site owner for an invite link.</p>}
+      ) : <p className="muted">New here? Ask a site owner for an invite link. Forgot your password? Ask the person who runs this server for a new one.</p>}
     </>
   );
 }

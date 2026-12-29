@@ -28,6 +28,7 @@ namespace HBlog.Infrastructure.Authentications
                 new(JwtRegisteredClaimNames.NameId, user.Id.ToString()),
                 new(JwtRegisteredClaimNames.UniqueName, user.UserName),
                 new(JwtRegisteredClaimNames.Email, user.Email),
+                SessionCheck.ClaimFor(user),
             };
 
             var roles = await _userManager.GetRolesAsync(user);

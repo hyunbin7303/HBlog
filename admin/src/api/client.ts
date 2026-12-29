@@ -75,7 +75,7 @@ export async function signIn(userName: string, password: string) {
 }
 
 function saveAccount(account: Schemas['AccountDto']) {
-  setSession({ username: account.username!, token: account.token!, refreshToken: account.refreshToken!, savedAt: Date.now() });
+  setSession({ username: account.username!, token: account.token!, refreshToken: account.refreshToken!, savedAt: Date.now(), isAdmin: account.isAdmin });
 }
 
 /**

@@ -37,7 +37,12 @@ Every route containing `{siteId}` must carry `[RequireSiteRole(...)]`; a test fa
 ### Accounts are by invite only
 Owners create invite links on the settings page. A link works once, for 7 days, and either adds the person to the site or lets them start their own. Google and Apple sign-up need an invite as well.
 
-Nobody can send an invite on a new, empty server. Set `Registration__SetupCode` to a random text of at least 16 characters (`openssl rand -hex 16`) and open `/admin/invite#YOUR_CODE` to create the first account. The code stops working after that.
+Nobody can send an invite on a new, empty server. Set `Registration__SetupCode` to a random text of at least 16 characters (`openssl rand -hex 16`) and open `/admin/invite#YOUR_CODE` to create the first account. The code stops working after that. That account also becomes the server's administrator.
+
+### Forgotten passwords
+The server sends no email. The administrator creates a link with **Reset a password** at the top of the admin screen and passes it on. It works once, within 24 hours, and signs the account out everywhere. Site owners cannot do this, because it would let them into a member's other sites.
+
+In development, the first sample user is the administrator.
 
 ## Content
 A site holds two kinds of entry: **posts** and **galleries**. Both have Markdown text, tags, and an ordered list of photos and videos with captions.

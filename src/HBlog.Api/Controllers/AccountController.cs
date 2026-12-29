@@ -60,17 +60,7 @@ namespace HBlog.Api.Controllers
             if (!result)
                 return Unauthorized(new Microsoft.AspNetCore.Mvc.ProblemDetails { Status = (int)HttpStatusCode.Unauthorized, Title = "Unauthorized", Detail = "Invalid password" });
 
-            user.RefreshToken = _tokenService.CreateRefreshToken();
-            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
-            await _userManager.UpdateAsync(user);
-
-            return new AccountDto
-            {
-                Username = user.UserName!,
-                Email = user.Email,
-                Token = await _tokenService.CreateToken(user),
-                RefreshToken = user.RefreshToken,
-            };
+            return await IssueTokensAsync(user);
         }
 
         [HttpPost("account/refresh")]
@@ -85,16 +75,7 @@ namespace HBlog.Api.Controllers
             if (user is null || user.RefreshToken != refreshTokenDto.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
                 return BadRequest("Invalid client request");
 
-            user.RefreshToken = _tokenService.CreateRefreshToken();
-            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
-            await _userManager.UpdateAsync(user);
-            return new AccountDto
-            {
-                Username = user.UserName!,
-                Email = user.Email,
-                Token = await _tokenService.CreateToken(user),
-                RefreshToken = user.RefreshToken!,
-            };
+            return await IssueTokensAsync(user);
         }
 
         [HttpPost, Authorize]
@@ -208,6 +189,7 @@ namespace HBlog.Api.Controllers
                 Email = user.Email,
                 Token = await _tokenService.CreateToken(user),
                 RefreshToken = user.RefreshToken,
+                IsAdmin = await _userManager.IsInRoleAsync(user, "Admin"),
             };
         }
 

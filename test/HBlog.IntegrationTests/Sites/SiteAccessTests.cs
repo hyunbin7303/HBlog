@@ -133,10 +133,10 @@ public class SiteAccessTests
         await ApiFixture.QueryAsync(async db =>
             await new UserRepository(db).SoftDeleteAsync(await db.Users.SingleAsync(u => u.Id == editor.Id)));
 
-        Assert.That((await editor.Client.GetAsync($"/api/sites/{site.Id}")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
-        Assert.That(await editor.Client.GetFromJsonAsync<List<SiteDto>>("/api/sites"), Is.Empty);
+        Assert.That((await editor.Client.GetAsync($"/api/sites/{site.Id}")).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        Assert.That((await editor.Client.GetAsync("/api/sites")).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
         var create = await editor.Client.PostAsJsonAsync("/api/sites", new SiteSaveDto("New", TestUser.NewSlug()));
-        Assert.That(create.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That(create.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
 
     [Test]

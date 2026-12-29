@@ -27,6 +27,7 @@ namespace HBlog.Infrastructure.Extensions
             services.AddScoped<IPublicReader, PublicReader>();
             services.AddScoped<IInviteRepository, InviteRepository>();
             services.AddScoped<InvitedSignUp>();
+            services.AddScoped<PasswordResets>();
             services.Configure<MediaOptions>(config.GetSection(MediaOptions.SectionName));
             services.AddSingleton<IMediaStorage, S3MediaStorage>();
             services.AddSingleton<IImageProcessor, ImageProcessor>();

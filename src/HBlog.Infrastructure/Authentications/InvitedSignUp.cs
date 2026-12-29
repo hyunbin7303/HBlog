@@ -47,6 +47,8 @@ public class InvitedSignUp(AppDbContext context, UserManager<User> users, IInvit
 
         var result = await create();
         if (result.Succeeded) result = await users.AddToRoleAsync(user, "Member");
+        // Whoever has the setup code runs the server.
+        if (result.Succeeded && invite is null) result = await users.AddToRoleAsync(user, "Admin");
         if (!result.Succeeded) return result;
 
         if (invite?.Role is { } role)

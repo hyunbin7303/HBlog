@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type Session = { username: string; token: string; refreshToken: string; savedAt: number; expired?: boolean };
+export type Session = { username: string; token: string; refreshToken: string; savedAt: number; isAdmin?: boolean; expired?: boolean };
 
 const KEY = 'hblog.session';
 const listeners = new Set<() => void>();

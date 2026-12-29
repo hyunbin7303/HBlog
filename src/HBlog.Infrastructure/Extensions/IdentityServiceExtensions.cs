@@ -57,6 +57,7 @@ namespace HBlog.Infrastructure.Extensions
                     };
                     opt.Events = new JwtBearerEvents
                     {
+                        OnTokenValidated = SessionCheck.ValidateAsync,
                         OnMessageReceived = context =>
                         {
                             var accessToken = context.Request.Query["access_token"];

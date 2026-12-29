@@ -31,6 +31,7 @@ export function App() {
     <>
       <header className="topbar">
         <Link to="/" className="brand">HBlog</Link>
+        {session.isAdmin && <Link to="/password-links">Reset a password</Link>}
         <span className="who">{session.username}</span>
         <button className="quiet" onClick={signOut}>Sign out</button>
       </header>
