@@ -1,5 +1,5 @@
 # HBlog
-This project is for building my own blog using ASP.NET Web API.
+A small content API that hosts several independent sites. Each person writes on their own site and shows the content on their own frontend.
 
 ## Technology Stacks
 * ASP.NET Web API on .NET 10
@@ -14,7 +14,7 @@ This project is for building my own blog using ASP.NET Web API.
 * A RESTful API design
 * Service layer for business logic
 * Repository Pattern for persisting data
-* CQRS (see [CQRS_IMPLEMENTATION.md](src/CQRS_IMPLEMENTATION.md))
+* CQRS with MediatR
 * Authentication via JWT with refresh tokens
 * External sign-in via OAuth (Google, Apple) with a short-lived ticket flow for first-time profile completion
 * Pagination for handling large data
@@ -24,6 +24,17 @@ This project is for building my own blog using ASP.NET Web API.
 * Request correlation via `CorrelationMiddleware`
 * OpenAPI documentation via both Swagger UI and [Scalar](https://scalar.com/)
 * Unit tests and Integration tests
+
+## Sites and roles
+Everything belongs to a site, and people reach a site through a membership:
+
+* **Editor** works on content.
+* **Owner** also manages the site's settings and members. A site always keeps at least one owner.
+
+Every route containing `{siteId}` must carry `[RequireSiteRole(...)]`; a test fails if one does not. People who are not members get a 404.
+
+## Tests
+Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres container, so Docker must be running.
 
 ## Getting started
 1. Clone the git repository.

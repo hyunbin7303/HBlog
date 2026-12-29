@@ -28,8 +28,7 @@ jobs:
         run: dotnet build --no-restore src/
 
       - name: Test
-        run: dotnet test --no-build --verbosity normal
-        working-directory: src/HBlog.Api
+        run: dotnet test src/HBlog.slnx --no-build --verbosity normal
 
   deploy:
     needs: build
