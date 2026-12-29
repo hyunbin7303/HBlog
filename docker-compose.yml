@@ -9,21 +9,17 @@ services:
         depends_on:
             hblog_database:
                 condition: service_healthy
-
         environment:
-            ASPNETCORE_ENVRIONMENT: '${ASPNETCORE_ENVRIONMENT:-Development}'
-            DOTNET_ENVIRONMENT: '${DOTNET_ENVIRONMENT:-Development}'
-
-
+            ASPNETCORE_ENVIRONMENT: Development
+            ConnectionStrings__DefaultConnection: Server=hblog_database;Port=5432;Database=HBlog;Username=postgres;Password=postgres
 
     hblog_database:
-        image: postgres:latest
+        image: postgres:18
         container_name: hblog_db
         environment:
             POSTGRES_USER: postgres
             POSTGRES_PASSWORD: postgres
             POSTGRES_DB: HBlog
-
         ports:
           - "8091:5432"
         healthcheck:
