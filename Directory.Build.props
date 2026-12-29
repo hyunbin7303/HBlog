@@ -9,11 +9,6 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
-  <!-- Blazor WebAssembly specific -->
-  <PropertyGroup Condition="'$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true'">
-    <RunAOTCompilation>false</RunAOTCompilation>
-  </PropertyGroup>
-
   <!-- Domain/Core layer settings -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Domain'))">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

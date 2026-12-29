@@ -1,21 +1,14 @@
 # HBlog
-This project is for building my own blog using ASP.NET Web API and Blazor WebAssembly.
+This project is for building my own blog using ASP.NET Web API.
 
 ## Technology Stacks
 * ASP.NET Web API on .NET 10
 * EF Core
-* Blazor WebAssembly
-* Bootstrap
 * PostgreSQL
 * .NET Aspire (`HBlog.AppHost`) for local orchestration
 
 
 # Technology implementations
-## Frontend (Blazor WASM) Side
-* HTTP Client service layer to interact with Web API.
-* Authentication using JWT Token.
-* Authorization
-
 ## Backend (ASP.NET Web API) Side
 * SOLID Principle
 * A RESTful API design
@@ -40,8 +33,6 @@ This project is for building my own blog using ASP.NET Web API and Blazor WebAss
    * Swagger UI: `http://localhost:8090/swagger/index.html`
    * Scalar: `http://localhost:8090/scalar/v1`
 5. Get an authentication token by calling the `/account/login` endpoint with your seeded test user credentials.
-6. In Visual Studio, change the startup project to `HBlog.WebClient`.
-7. Run the project.
 
 ### OAuth configuration
 The `/account/oauth/{provider}` endpoints validate ID tokens against a configured audience list. Set these before running the OAuth flows:

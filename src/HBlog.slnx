@@ -11,7 +11,6 @@
     <Project Path="HBlog.Contract/HBlog.Contract.csproj" />
     <Project Path="HBlog.Domain/HBlog.Domain.csproj" />
     <Project Path="HBlog.Infrastructure/HBlog.Infrastructure.csproj" />
-    <Project Path="HBlog.WebClient/HBlog.WebClient.csproj" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="../test/HBlog.IntegrationTests/HBlog.IntegrationTests.csproj" />
