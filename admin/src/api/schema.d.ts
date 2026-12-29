@@ -542,7 +542,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/sites/{siteId}/entries": {
+    "/api/sites/{siteId}/connection": {
         parameters: {
             query?: never;
             header?: never;
@@ -551,10 +551,180 @@ export interface paths {
         };
         get: {
             parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ConnectionDto"];
+                        "application/json": components["schemas"]["ConnectionDto"];
+                        "text/json": components["schemas"]["ConnectionDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sites/{siteId}/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreateDto"];
+                    "text/json": components["schemas"]["ApiKeyCreateDto"];
+                    "application/*+json": components["schemas"]["ApiKeyCreateDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ApiKeyDto"];
+                        "application/json": components["schemas"]["ApiKeyDto"];
+                        "text/json": components["schemas"]["ApiKeyDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sites/{siteId}/keys/{keyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a key. Websites that use it stop working. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                    keyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sites/{siteId}/allowed-origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the list of websites that may use the keys. An empty list allows any. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AllowedOriginsDto"];
+                    "text/json": components["schemas"]["AllowedOriginsDto"];
+                    "application/*+json": components["schemas"]["AllowedOriginsDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AllowedOriginsDto"];
+                        "application/json": components["schemas"]["AllowedOriginsDto"];
+                        "text/json": components["schemas"]["AllowedOriginsDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sites/{siteId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists entries, newest first. */
+        get: {
+            parameters: {
                 query?: {
                     Type?: components["schemas"]["EntryType"];
                     Status?: components["schemas"]["EntryStatus"];
+                    /** @description Slug of a tag. */
                     Tag?: string;
+                    /** @description Text to find in the title. */
                     Search?: string;
                     Page?: number;
                     PageSize?: number;
@@ -581,6 +751,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Creates a draft. */
         post: {
             parameters: {
                 query?: never;
@@ -681,6 +852,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Deletes an entry permanently. */
         delete: {
             parameters: {
                 query?: never;
@@ -756,6 +928,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Turns a published entry back into a draft. */
         post: {
             parameters: {
                 query?: never;
@@ -836,6 +1009,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Removes a tag from the site and from every entry that uses it. */
         delete: {
             parameters: {
                 query?: never;
@@ -869,6 +1043,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Lists photos, newest first. */
         get: {
             parameters: {
                 query?: {
@@ -897,6 +1072,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Uploads one photo. Location and camera details are removed. */
         post: {
             parameters: {
                 query?: never;
@@ -906,6 +1082,7 @@ export interface paths {
                 };
                 cookie?: never;
             };
+            /** @description A JPEG, PNG, WebP or HEIC photo of up to 25 MB. */
             requestBody: {
                 content: {
                     "multipart/form-data": {
@@ -942,6 +1119,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Changes a photo's alt text. */
         put: {
             parameters: {
                 query?: never;
@@ -974,6 +1152,7 @@ export interface paths {
             };
         };
         post?: never;
+        /** Deletes a photo that no entry uses. */
         delete: {
             parameters: {
                 query?: never;
@@ -1007,6 +1186,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Lists the sites the signed-in user belongs to. */
         get: {
             parameters: {
                 query?: never;
@@ -1030,6 +1210,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Creates a site owned by the signed-in user. */
         post: {
             parameters: {
                 query?: never;
@@ -1160,6 +1341,7 @@ export interface paths {
             };
         };
         put?: never;
+        /** Gives an existing account access to the site. */
         post: {
             parameters: {
                 query?: never;
@@ -1261,6 +1443,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Returns your own profile; other people's are not visible. */
         get: {
             parameters: {
                 query?: never;
@@ -1416,6 +1599,22 @@ export interface components {
             token?: string;
             refreshToken?: string;
         };
+        AllowedOriginsDto: {
+            origins: string[];
+        };
+        ApiKeyCreateDto: {
+            name: string;
+        };
+        ApiKeyDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            value: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastUsedAt: null | string;
+        };
         AppRole: {
             userRoles?: null | components["schemas"]["AppUserRole"][];
             /** Format: uuid */
@@ -1432,13 +1631,23 @@ export interface components {
             /** Format: uuid */
             roleId?: string;
         };
+        /** @description What a frontend needs to show the site's content. */
+        ConnectionDto: {
+            keys: components["schemas"]["ApiKeyDto"][];
+            /** @description Websites that may use the keys from a browser. Empty means any. */
+            allowedOrigins: string[];
+        };
         EntryCreateDto: {
             type: null | components["schemas"]["EntryType"];
             title: string;
+            /** @description Address of the entry. Made from the title when left out on create, and unchanged when left out on update. */
             slug?: null | string;
             excerpt?: null | string;
+            /** @description Markdown. */
             body?: null | string;
+            /** @description Media in display order. */
             items?: null | components["schemas"]["EntryItemSaveDto"][];
+            /** @description Tag names. New ones are created. */
             tags?: null | string[];
         };
         EntryDto: {
@@ -1460,23 +1669,34 @@ export interface components {
             items: components["schemas"]["EntryItemDto"][];
             tags: components["schemas"]["EntryTagDto"][];
         };
+        /** @description Exactly one of Photo and Video is set. */
         EntryItemDto: {
             photo: null | components["schemas"]["MediaDto"];
             video: null | components["schemas"]["VideoDto"];
             caption: null | string;
         };
+        /** @description Set either MediaId or VideoUrl. */
         EntryItemSaveDto: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description A photo from the site's library.
+             */
             mediaId?: null | string;
+            /** @description A YouTube or Vimeo link. */
             videoUrl?: null | string;
             caption?: null | string;
         };
+        /** @description Saving replaces the whole entry: anything left out is cleared, except the slug. */
         EntrySaveDto: {
             title: string;
+            /** @description Address of the entry. Made from the title when left out on create, and unchanged when left out on update. */
             slug?: null | string;
             excerpt?: null | string;
+            /** @description Markdown. */
             body?: null | string;
+            /** @description Media in display order. */
             items?: null | components["schemas"]["EntryItemSaveDto"][];
+            /** @description Tag names. New ones are created. */
             tags?: null | string[];
         };
         /** @enum {unknown} */
@@ -1515,11 +1735,13 @@ export interface components {
             id: string;
             fileName: string;
             alt: string;
+            /** @description The largest version. */
             url: string;
             /** Format: int32 */
             width: number;
             /** Format: int32 */
             height: number;
+            /** @description Every version, smallest first. Suits an img srcset. */
             sizes: components["schemas"]["MediaSizeDto"][];
             /** Format: date-time */
             createdAt: string;
@@ -1535,6 +1757,7 @@ export interface components {
             alt: null | string;
         };
         MemberAddDto: {
+            /** @description Email of an existing account. */
             email: string;
             role: null | components["schemas"]["SiteRole"];
         };
@@ -1607,6 +1830,7 @@ export interface components {
             id: string;
             name: string;
             slug: string;
+            /** @description The signed-in user's role on this site. */
             role: components["schemas"]["SiteRole"];
             /** Format: date-time */
             createdAt: string;
@@ -1620,6 +1844,7 @@ export interface components {
         SiteRole: "Editor" | "Owner";
         SiteSaveDto: {
             name: string;
+            /** @description Lowercase letters, numbers and hyphens. Unique across all sites. */
             slug: string;
         };
         TagDto: {

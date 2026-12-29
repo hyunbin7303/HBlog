@@ -9,12 +9,15 @@ public class Site : BaseEntity<Guid>
 {
     public const int NameMaxLength = 100;
 
+    public const int MaxAllowedOrigins = 20;
     private readonly List<Membership> _memberships = [];
 
     public string Name { get; private set; } = null!;
     public Slug Slug { get; private set; } = null!;
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
+    /// <summary>Websites that may read this site's content from a browser. Empty means any.</summary>
+    public List<string> AllowedOrigins { get; private set; } = [];
     public IReadOnlyCollection<Membership> Memberships => _memberships.AsReadOnly();
 
     private Site() { }
@@ -39,6 +42,15 @@ public class Site : BaseEntity<Guid>
 
         Slug = Slug.FromValue(slug);
         Name = name;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void SetAllowedOrigins(IEnumerable<string> addresses)
+    {
+        var origins = addresses.Where(a => !string.IsNullOrWhiteSpace(a)).Select(WebOrigin.Parse).Distinct().ToList();
+        if (origins.Count > MaxAllowedOrigins)
+            throw new DomainException($"A site can list up to {MaxAllowedOrigins} websites");
+        AllowedOrigins = origins;
         UpdatedAt = DateTime.UtcNow;
     }
 

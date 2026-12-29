@@ -57,6 +57,28 @@ Files live in a publicly readable S3-compatible bucket. Docker Compose starts a 
 
 Without them the API still runs, but uploads return 503.
 
+## Public API
+People's own websites read from `/v1`. It is read-only and returns published content only.
+
+| Request | Returns |
+|---|---|
+| `GET /v1/site` | The site's name |
+| `GET /v1/posts`, `GET /v1/galleries` | A page of entries, newest first. Optional: `tag`, `search`, `page`, `pageSize` |
+| `GET /v1/posts/{slug}`, `GET /v1/galleries/{slug}` | One entry with its text as HTML and Markdown, photos and videos |
+| `GET /v1/tags` | Tags in use |
+
+```
+curl -H "X-Api-Key: hb_..." http://localhost:8090/v1/posts
+```
+
+* Owners create keys on the settings page of the admin screen. A key reads one site and is not a secret, because websites carry it in code that visitors can open.
+* Owners can list the websites that may use the keys. Browsers on other websites get a 403. An empty list allows any website, and localhost always works.
+* `html` is sanitized: scripts, frames, forms and styles are removed.
+* Answers may be cached for a minute. Each visitor address can make 600 requests a minute (`PublicApi__RequestsPerMinute`).
+* The OpenAPI description for this part alone is at `/openapi/public.json`, with a readable version at `/scalar/public`.
+
+Websites that nobody maintains depend on this API. Add to it, but never rename or remove anything.
+
 ## Admin screen
 `admin/` is where people write posts, build galleries, upload photos and manage their site. It is served by the API at `/admin`; the Docker image builds it in. Public sites are separate frontends that each person makes themselves.
 

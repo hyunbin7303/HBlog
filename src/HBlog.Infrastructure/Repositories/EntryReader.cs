@@ -1,6 +1,7 @@
 using HBlog.Application.Media;
 using HBlog.Application.Queries.Entries;
 using HBlog.Contract.DTOs;
+using HBlog.Domain.Entities;
 using HBlog.Domain.ValueObjects;
 using HBlog.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -20,11 +21,7 @@ public class EntryReader(AppDbContext context, IMediaStorage storage) : IEntryRe
             var tag = Slug.FromValue(query.Tag);
             entries = entries.Where(e => e.Tags.Any(t => t.Slug.Equals(tag)));
         }
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var text = query.Search.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
-            entries = entries.Where(e => EF.Functions.ILike(e.Title, $"%{text}%", @"\"));
-        }
+        entries = entries.WhereTitleContains(query.Search);
 
         var total = await entries.CountAsync(ct);
         var rows = await entries
@@ -51,4 +48,14 @@ public class EntryReader(AppDbContext context, IMediaStorage storage) : IEntryRe
             .OrderBy(t => t.Name)
             .Select(t => new TagDto(t.Id, t.Name, t.Slug.Value, t.Entries.Count))
             .ToListAsync(ct);
+}
+
+internal static class EntryQueryExtensions
+{
+    public static IQueryable<Entry> WhereTitleContains(this IQueryable<Entry> entries, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search)) return entries;
+        var text = search.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+        return entries.Where(e => EF.Functions.ILike(e.Title, $"%{text}%", @"\"));
+    }
 }

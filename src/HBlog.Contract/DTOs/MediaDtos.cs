@@ -15,9 +15,11 @@ public record MediaUpdateDto([StringLength(MediaFile.AltMaxLength)] string? Alt)
 
 public record PageQuery
 {
+    /// <summary>Starts at 1, which is also the default.</summary>
     [Range(1, 100_000)]
     public int Page { get; init; } = 1;
 
+    /// <summary>Up to 100. The default is 20.</summary>
     [Range(1, 100)]
     public int PageSize { get; init; } = 20;
 }

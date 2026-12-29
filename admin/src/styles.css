@@ -132,6 +132,12 @@ dialog::backdrop { background: rgb(20 30 45 / .45); }
 .tags li { background: var(--accent-soft); border-radius: 99px; padding-left: 12px; display: flex; align-items: center; }
 .tags button { border: 0; background: none; min-height: 32px; padding: 0 10px; }
 
+.key { flex-wrap: wrap; display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+.key .row-text { flex-basis: 260px; }
+.key code { font-size: .88rem; overflow-wrap: anywhere; }
+.inline-form { display: flex; gap: 10px; align-items: end; }
+.inline-form .field { flex: 1; }
+
 @media (max-width: 720px) {
   .site { grid-template-columns: minmax(0, 1fr); }
   .site nav { flex-direction: row; overflow-x: auto; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }

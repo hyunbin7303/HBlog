@@ -7,4 +7,6 @@ internal static class SiteMappings
 {
     public static SiteDto ToDto(this Site site, SiteRole role)
         => new(site.Id, site.Name, site.Slug, role, site.CreatedAt, site.UpdatedAt);
+
+    public static ApiKeyDto ToDto(this ApiKey key) => new(key.Id, key.Name, key.Value, key.CreatedAt, key.LastUsedAt);
 }

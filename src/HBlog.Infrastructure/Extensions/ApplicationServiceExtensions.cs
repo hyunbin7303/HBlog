@@ -2,6 +2,7 @@ using HBlog.Application.Automapper;
 using HBlog.Application.Media;
 using HBlog.Application.Queries.Entries;
 using HBlog.Application.Services;
+using HBlog.Application.Queries.Public;
 using HBlog.Domain.Repositories;
 using HBlog.Infrastructure.Helpers;
 using HBlog.Infrastructure.Media;
@@ -21,6 +22,8 @@ namespace HBlog.Infrastructure.Extensions
             services.AddScoped<IEntryRepository, EntryRepository>();
             services.AddScoped<IEntryReader, EntryReader>();
             services.AddScoped<IMediaRepository, MediaRepository>();
+            services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+            services.AddScoped<IPublicReader, PublicReader>();
             services.Configure<MediaOptions>(config.GetSection(MediaOptions.SectionName));
             services.AddSingleton<IMediaStorage, S3MediaStorage>();
             services.AddSingleton<IImageProcessor, ImageProcessor>();

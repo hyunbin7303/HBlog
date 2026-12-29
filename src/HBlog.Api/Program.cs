@@ -5,6 +5,7 @@ using HBlog.Infrastructure.Data;
 using HBlog.Infrastructure.Extensions;
 using HBlog.Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using System.Diagnostics;
@@ -61,6 +62,7 @@ public class Program
             };
         });
         builder.Services.AddOpenApi();
+        builder.Services.AddPublicApi(builder.Configuration);
 
         builder.Services.AddDbContext<AppDbContext>((_, opt) =>
         {
@@ -73,13 +75,20 @@ public class Program
         });
 
         
-        builder.Services.AddCors();
         builder.Services.AddApplicationServices(builder.Configuration);
         builder.Services.AddIdentityServices(_token, builder.Configuration);
         builder.Services.AddSwaggerDocumentation();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
         var app = builder.Build();
+        if (isProd)
+        {
+            // Heroku's router adds the visitor's address as the last one in the header.
+            var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto };
+            forwarded.KnownIPNetworks.Clear();
+            forwarded.KnownProxies.Clear();
+            app.UseForwardedHeaders(forwarded);
+        }
         app.UseExceptionHandler();
         app.UseSwagger();
         app.UseSwaggerUI();
@@ -88,12 +97,14 @@ public class Program
         app.MapOpenApi();
         app.MapScalarApiReference(options =>
         {
+            options.AddDocument(PublicApiExtensions.Name, "Public API").AddDocument("v1", "Admin API");
             options.EnabledClients = [ScalarClient.Curl, ScalarClient.HttpClient, ScalarClient.Axios, ScalarClient.Fetch, ScalarClient.Wget, ScalarClient.WebRequest, ScalarClient.RestMethod];
             options.EnabledTargets = [ScalarTarget.Node, ScalarTarget.CSharp, ScalarTarget.Shell, ScalarTarget.PowerShell];
         });
 
-        //app.UseCors(builder => builder.AllowAnyHeader().AllowAnyMethod().WithOrigins("https://localhost:4200"));
-        app.UseCors(builder => builder.AllowAnyHeader().AllowAnyMethod().WithOrigins("https://localhost:7183", "http://localhost:5050"));
+        // Only the public API opts in. The admin screen is served from this same address.
+        app.UseCors();
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseMiddleware<CorrelationMiddleware>();
