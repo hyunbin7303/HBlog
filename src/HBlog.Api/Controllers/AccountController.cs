@@ -86,6 +86,7 @@ namespace HBlog.Api.Controllers
                 return BadRequest("Invalid client request");
 
             user.RefreshToken = _tokenService.CreateRefreshToken();
+            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
             await _userManager.UpdateAsync(user);
             return new AccountDto
             {
