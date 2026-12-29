@@ -9,9 +9,12 @@ services:
         depends_on:
             hblog_database:
                 condition: service_healthy
+            hblog_storage:
+                condition: service_started
         environment:
             ASPNETCORE_ENVIRONMENT: Development
             ConnectionStrings__DefaultConnection: Server=hblog_database;Port=5432;Database=HBlog;Username=postgres;Password=postgres
+            Media__ServiceUrl: http://hblog_storage:8333
 
     hblog_database:
         image: postgres:18
@@ -27,3 +30,11 @@ services:
           interval: 10s
           timeout: 5s
           retries: 5
+
+    # Stands in for Cloudflare R2 while developing. Anyone can read and write it.
+    hblog_storage:
+        image: chrislusf/seaweedfs:4.59
+        container_name: hblog_storage
+        command: server -s3 -dir=/data
+        ports:
+          - "127.0.0.1:8092:8333"

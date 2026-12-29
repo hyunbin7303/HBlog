@@ -1,3 +1,4 @@
+using HBlog.Application.Media;
 using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Repositories;
@@ -7,7 +8,7 @@ namespace HBlog.Application.Commands.Entries;
 
 public record SetEntryPublishedCommand(Guid SiteId, Guid EntryId, bool Published) : IRequest<ServiceResult<EntryDto>>;
 
-public class SetEntryPublishedCommandHandler(IEntryRepository entries) : IRequestHandler<SetEntryPublishedCommand, ServiceResult<EntryDto>>
+public class SetEntryPublishedCommandHandler(IEntryRepository entries, IMediaStorage storage) : IRequestHandler<SetEntryPublishedCommand, ServiceResult<EntryDto>>
 {
     public async Task<ServiceResult<EntryDto>> Handle(SetEntryPublishedCommand request, CancellationToken ct)
     {
@@ -19,6 +20,6 @@ public class SetEntryPublishedCommandHandler(IEntryRepository entries) : IReques
         else entry.Unpublish();
 
         await entries.TrySaveAsync(ct);
-        return ServiceResult.Success(entry.ToDto());
+        return ServiceResult.Success(entry.ToDto(storage));
     }
 }

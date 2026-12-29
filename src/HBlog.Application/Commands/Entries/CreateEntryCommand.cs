@@ -1,3 +1,4 @@
+using HBlog.Application.Media;
 using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Entities;
@@ -9,7 +10,7 @@ namespace HBlog.Application.Commands.Entries;
 
 public record CreateEntryCommand(Guid SiteId, Guid UserId, EntryCreateDto Entry) : IRequest<ServiceResult<EntryDto>>;
 
-public class CreateEntryCommandHandler(IEntryRepository entries, IUserRepository users)
+public class CreateEntryCommandHandler(IEntryRepository entries, IUserRepository users, IMediaRepository media, IMediaStorage storage)
     : IRequestHandler<CreateEntryCommand, ServiceResult<EntryDto>>
 {
     public async Task<ServiceResult<EntryDto>> Handle(CreateEntryCommand request, CancellationToken ct)
@@ -18,7 +19,7 @@ public class CreateEntryCommandHandler(IEntryRepository entries, IUserRepository
 
         // Loaded first so the new entry's Author is filled in for the response.
         await users.GetUserByIdAsync(request.UserId);
-        var content = await entries.BuildAsync(siteId, request.Entry, ct);
+        var content = await entries.BuildAsync(media, siteId, request.Entry, ct);
         var slug = string.IsNullOrWhiteSpace(request.Entry.Slug)
             ? await entries.FreeSlugAsync(siteId, type, request.Entry.Title, ct)
             : Slug.FromValue(request.Entry.Slug);
@@ -27,7 +28,7 @@ public class CreateEntryCommandHandler(IEntryRepository entries, IUserRepository
         entries.Add(entry);
 
         return await entries.TrySaveAsync(ct)
-            ? ServiceResult.Success(entry.ToDto())
+            ? ServiceResult.Success(entry.ToDto(storage))
             : ServiceResult.Fail<EntryDto>(ServiceError.Conflict, EntryContentBuilder.ConflictMessage);
     }
 }

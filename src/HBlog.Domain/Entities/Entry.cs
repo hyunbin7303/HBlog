@@ -10,7 +10,7 @@ public record EntryContent(
     string Title,
     string? Excerpt,
     string? Body,
-    IReadOnlyList<(VideoLink Video, string? Caption)> Items,
+    IReadOnlyList<EntryItemContent> Items,
     IReadOnlyList<Tag> Tags);
 
 /// <summary>A blog post or gallery on one site.</summary>
@@ -76,8 +76,10 @@ public class Entry : BaseEntity<Guid>
             throw new DomainException($"An entry can have up to {MaxTags} tags");
         if (content.Tags.Any(t => t.SiteId != SiteId))
             throw new DomainException("Tags must belong to the same site as the entry");
-        foreach (var (_, caption) in content.Items)
-            EnsureLength("Caption", caption, 0, EntryItem.CaptionMaxLength);
+        if (content.Items.Any(i => i.Photo is not null && i.Photo.SiteId != SiteId))
+            throw new DomainException("Photos must belong to the same site as the entry");
+        foreach (var item in content.Items)
+            EnsureLength("Caption", item.Caption, 0, EntryItem.CaptionMaxLength);
 
         Title = title;
         Slug = slug;
@@ -85,7 +87,7 @@ public class Entry : BaseEntity<Guid>
         Body = content.Body ?? string.Empty;
 
         _items.Clear();
-        _items.AddRange(content.Items.Select((item, i) => new EntryItem(Id, i, item.Video, item.Caption?.Trim())));
+        _items.AddRange(content.Items.Select((item, i) => new EntryItem(Id, i, item)));
 
         _tags.RemoveAll(t => !content.Tags.Contains(t));
         _tags.AddRange(content.Tags.Except(_tags).ToList());
@@ -115,9 +117,9 @@ public class Entry : BaseEntity<Guid>
     private void EnsurePublishable()
     {
         if (Type == EntryType.Gallery && _items.Count == 0)
-            throw new DomainException("A published gallery needs at least one item");
+            throw new DomainException("A published gallery needs at least one photo or video");
         if (Type == EntryType.Post && _items.Count == 0 && string.IsNullOrWhiteSpace(Body))
-            throw new DomainException("A published post needs some text or a video");
+            throw new DomainException("A published post needs some text, a photo or a video");
     }
 
     private static void EnsureLength(string field, string? value, int min, int max)

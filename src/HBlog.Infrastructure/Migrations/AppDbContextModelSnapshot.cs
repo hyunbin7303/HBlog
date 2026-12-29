@@ -152,11 +152,13 @@ namespace HBlog.Infrastructure.Migrations
                     b.Property<Guid>("EntryId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("PhotoId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Position")
                         .HasColumnType("integer");
 
                     b.Property<string>("Video")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("VideoUrl");
@@ -165,7 +167,40 @@ namespace HBlog.Infrastructure.Migrations
 
                     b.HasIndex("EntryId");
 
-                    b.ToTable("EntryItems", (string)null);
+                    b.HasIndex("PhotoId");
+
+                    b.ToTable("EntryItems", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EntryItems_PhotoOrVideo", "(\"PhotoId\" IS NULL) <> (\"VideoUrl\" IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("HBlog.Domain.Entities.MediaFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Alt")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SiteId", "CreatedAt");
+
+                    b.ToTable("Media", (string)null);
                 });
 
             modelBuilder.Entity("HBlog.Domain.Entities.Membership", b =>
@@ -517,6 +552,47 @@ namespace HBlog.Infrastructure.Migrations
                         .HasForeignKey("EntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("HBlog.Domain.Entities.MediaFile", "Photo")
+                        .WithMany()
+                        .HasForeignKey("PhotoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Photo");
+                });
+
+            modelBuilder.Entity("HBlog.Domain.Entities.MediaFile", b =>
+                {
+                    b.HasOne("HBlog.Domain.Entities.Site", null)
+                        .WithMany()
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("HBlog.Domain.Entities.MediaSize", "Sizes", b1 =>
+                        {
+                            b1.Property<Guid>("MediaFileId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("Height");
+
+                            b1.Property<int>("Width");
+
+                            b1.HasKey("MediaFileId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Media");
+
+                            b1
+                                .ToJson("Sizes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MediaFileId");
+                        });
+
+                    b.Navigation("Sizes");
                 });
 
             modelBuilder.Entity("HBlog.Domain.Entities.Membership", b =>

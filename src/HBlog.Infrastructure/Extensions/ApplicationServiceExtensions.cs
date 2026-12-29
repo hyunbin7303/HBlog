@@ -1,22 +1,29 @@
 using HBlog.Application.Automapper;
+using HBlog.Application.Media;
 using HBlog.Application.Queries.Entries;
 using HBlog.Application.Services;
 using HBlog.Domain.Repositories;
 using HBlog.Infrastructure.Helpers;
+using HBlog.Infrastructure.Media;
 using HBlog.Infrastructure.Repositories;
 using HBlog.Infrastructure.SignalR;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HBlog.Infrastructure.Extensions
 {
     public static class ApplicationServiceExtensions
     {
-        public static IServiceCollection AddApplicationServices(this IServiceCollection services){
+        public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration config){
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ISiteRepository, SiteRepository>();
             services.AddScoped<IEntryRepository, EntryRepository>();
             services.AddScoped<IEntryReader, EntryReader>();
+            services.AddScoped<IMediaRepository, MediaRepository>();
+            services.Configure<MediaOptions>(config.GetSection(MediaOptions.SectionName));
+            services.AddSingleton<IMediaStorage, S3MediaStorage>();
+            services.AddSingleton<IImageProcessor, ImageProcessor>();
 
             services.AddScoped<IUserService, UserService>();
 

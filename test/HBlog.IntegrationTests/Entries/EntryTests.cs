@@ -19,14 +19,14 @@ public class EntryTests
     {
         var created = await _site.CreateAsync("서울 여행", "# Day 1", tags: ["Travel", "#travel", "음식", " "], items:
         [
-            new("https://vimeo.com/76979871", "first"),
-            new(EntryClient.Video, "second"),
+            new(VideoUrl: "https://vimeo.com/76979871", Caption: "first"),
+            new(VideoUrl: EntryClient.Video, Caption: "second"),
         ]);
 
         var entry = (await _site.Http.GetFromJsonAsync<EntryDto>($"{_site.Entries}/{created.Id}"))!;
 
         Assert.That((entry.Status, entry.PublishedAt, entry.Slug, entry.Body), Is.EqualTo((EntryStatus.Draft, (DateTime?)null, "서울-여행", "# Day 1")));
-        Assert.That(entry.Items.Select(i => (i.Provider, i.Caption)), Is.EqualTo(new[] { ("Vimeo", "first"), ("YouTube", "second") }));
+        Assert.That(entry.Items.Select(i => (i.Video!.Provider, i.Caption)), Is.EqualTo(new[] { ("Vimeo", "first"), ("YouTube", "second") }));
         Assert.That(entry.Tags.Select(t => t.Name), Is.EquivalentTo(new[] { "Travel", "음식" }));
         Assert.That(entry.AuthorName, Is.Not.Null);
         Assert.That(created.AuthorName, Is.EqualTo(entry.AuthorName));
@@ -57,9 +57,9 @@ public class EntryTests
     [Test]
     public async Task Update_replaces_content_but_keeps_the_slug()
     {
-        var entry = await _site.CreateAsync("Old", tags: ["A", "B"], items: [new(EntryClient.Video, "one"), new(EntryClient.Video, "two")]);
+        var entry = await _site.CreateAsync("Old", tags: ["A", "B"], items: [new(VideoUrl: EntryClient.Video, Caption: "one"), new(VideoUrl: EntryClient.Video, Caption: "two")]);
 
-        await _site.UpdateAsync(entry.Id, new EntrySaveDto { Title = "New", Body = "new", Tags = ["B", "C"], Items = [new(EntryClient.Video, "two")] });
+        await _site.UpdateAsync(entry.Id, new EntrySaveDto { Title = "New", Body = "new", Tags = ["B", "C"], Items = [new(VideoUrl: EntryClient.Video, Caption: "two")] });
         var updated = (await _site.Http.GetFromJsonAsync<EntryDto>($"{_site.Entries}/{entry.Id}"))!;
 
         Assert.That((updated.Title, updated.Slug, updated.Body), Is.EqualTo(("New", "old", "new")));
@@ -92,7 +92,7 @@ public class EntryTests
         var publishEmpty = await _site.Http.PostAsync($"{_site.Entries}/{empty.Id}/publish", null);
         Assert.That(publishEmpty.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
-        var full = await _site.CreateAsync(body: null, type: type, items: [new(EntryClient.Video)]);
+        var full = await _site.CreateAsync(body: null, type: type, items: [new(VideoUrl: EntryClient.Video)]);
         await _site.PublishAsync(full.Id);
         var emptied = await _site.Http.PutAsJsonAsync($"{_site.Entries}/{full.Id}", new EntrySaveDto { Title = "Hello" });
         Assert.That(emptied.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
@@ -122,7 +122,7 @@ public class EntryTests
     [Test]
     public async Task Deleting_a_tag_keeps_the_entry_and_deleting_an_entry_keeps_the_tag()
     {
-        var entry = await _site.CreateAsync(tags: ["A", "B"], items: [new(EntryClient.Video)]);
+        var entry = await _site.CreateAsync(tags: ["A", "B"], items: [new(VideoUrl: EntryClient.Video)]);
         var tags = (await _site.Http.GetFromJsonAsync<List<TagDto>>(_site.Tags))!;
 
         (await _site.Http.DeleteAsync($"{_site.Tags}/{tags.Single(t => t.Name == "A").Id}")).EnsureSuccessStatusCode();
@@ -140,6 +140,8 @@ public class EntryTests
     [TestCase("""{"type":7,"title":"Bad type"}""")]
     [TestCase("""{"type":"Post","title":"Bad slug","slug":"Not A Slug"}""")]
     [TestCase("""{"type":"Post","title":"Bad video","items":[{"videoUrl":"https://example.com/x.mp4"}]}""")]
+    [TestCase("""{"type":"Post","title":"Empty item","items":[{"caption":"?"}]}""")]
+    [TestCase("""{"type":"Post","title":"Unknown photo","items":[{"mediaId":"01959b38-b3f9-7ec5-8ac8-e353bfe08a2d"}]}""")]
     [TestCase("""{"type":"Post","title":"Bad tag","tags":["!!!"]}""")]
     public async Task Invalid_entries_are_rejected(string json)
     {

@@ -22,5 +22,8 @@ RUN dotnet publish "./src/HBlog.Api/HBlog.Api.csproj" -c $BUILD_CONFIGURATION -o
 
 FROM base AS final
 WORKDIR /app
+# Give the large buffers used for photos straight back to the system. Without this,
+# memory grows with every upload until a 512 MB server is killed.
+ENV MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072
 COPY --from=publish /app/publish .
 CMD exec dotnet HBlog.Api.dll --urls "http://+:${PORT:-8080}"

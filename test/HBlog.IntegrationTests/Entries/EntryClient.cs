@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Entities;
+using HBlog.IntegrationTests.Media;
 
 namespace HBlog.IntegrationTests.Entries;
 
@@ -11,6 +12,7 @@ internal sealed record EntryClient(TestUser User, SiteDto Site)
 
     public HttpClient Http => User.Client;
     public string Entries => $"/api/sites/{Site.Id}/entries";
+    public string Media => $"/api/sites/{Site.Id}/media";
     public string Tags => $"/api/sites/{Site.Id}/tags";
 
     public static async Task<EntryClient> StartAsync()
@@ -31,6 +33,20 @@ internal sealed record EntryClient(TestUser User, SiteDto Site)
 
     public async Task<PagedDto<EntrySummaryDto>> ListAsync(string query = "")
         => (await Http.GetFromJsonAsync<PagedDto<EntrySummaryDto>>(Entries + query))!;
+
+    public Task<HttpResponseMessage> TryUploadAsync(byte[] photo, string fileName = "photo.jpg", string? alt = null)
+    {
+        var form = new MultipartFormDataContent { { new ByteArrayContent(photo), "File", fileName } };
+        if (alt is not null) form.Add(new StringContent(alt), "Alt");
+        return Http.PostAsync(Media, form);
+    }
+
+    public async Task<MediaDto> UploadAsync(string? alt = null)
+    {
+        var response = await TryUploadAsync(Photos.Jpeg(60, 40), alt: alt);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<MediaDto>())!;
+    }
 
     private static async Task<EntryDto> ReadAsync(HttpResponseMessage response)
     {

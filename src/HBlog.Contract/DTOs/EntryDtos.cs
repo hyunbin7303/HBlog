@@ -33,10 +33,15 @@ public record EntryCreateDto : EntrySaveDto
     public EntryType? Type { get; init; }
 }
 
+/// <summary>Set either MediaId or VideoUrl.</summary>
+/// <param name="MediaId">A photo from the site's library.</param>
 /// <param name="VideoUrl">A YouTube or Vimeo link.</param>
-public record EntryItemSaveDto([Required] string VideoUrl, [StringLength(EntryItem.CaptionMaxLength)] string? Caption = null);
+public record EntryItemSaveDto(Guid? MediaId = null, string? VideoUrl = null, [StringLength(EntryItem.CaptionMaxLength)] string? Caption = null);
 
-public record EntryItemDto(string VideoUrl, string Provider, string EmbedUrl, string? Caption);
+public record VideoDto(string Url, string Provider, string EmbedUrl);
+
+/// <summary>Exactly one of Photo and Video is set.</summary>
+public record EntryItemDto(MediaDto? Photo, VideoDto? Video, string? Caption);
 
 public record EntryTagDto(string Name, string Slug);
 
@@ -45,15 +50,16 @@ public record EntryDto(
     DateTime? PublishedAt, DateTime CreatedAt, DateTime UpdatedAt, string? AuthorName,
     IReadOnlyList<EntryItemDto> Items, IReadOnlyList<EntryTagDto> Tags);
 
+/// <param name="Cover">The first photo among the items.</param>
 public record EntrySummaryDto(
     Guid Id, EntryType Type, string Title, string Slug, string Excerpt, EntryStatus Status,
-    DateTime? PublishedAt, DateTime CreatedAt, DateTime UpdatedAt, IReadOnlyList<EntryTagDto> Tags);
+    DateTime? PublishedAt, DateTime CreatedAt, DateTime UpdatedAt, MediaDto? Cover, IReadOnlyList<EntryTagDto> Tags);
 
 public record TagDto(Guid Id, string Name, string Slug, int EntryCount);
 
 public record PagedDto<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);
 
-public record EntryListQuery
+public record EntryListQuery : PageQuery
 {
     public EntryType? Type { get; init; }
     public EntryStatus? Status { get; init; }
@@ -64,10 +70,4 @@ public record EntryListQuery
     /// <summary>Text to find in the title.</summary>
     [StringLength(100)]
     public string? Search { get; init; }
-
-    [Range(1, 100_000)]
-    public int Page { get; init; } = 1;
-
-    [Range(1, 100)]
-    public int PageSize { get; init; } = 20;
 }

@@ -34,15 +34,30 @@ Everything belongs to a site, and people reach a site through a membership:
 Every route containing `{siteId}` must carry `[RequireSiteRole(...)]`; a test fails if one does not. People who are not members get a 404.
 
 ## Content
-A site holds two kinds of entry: **posts** and **galleries**. Both have Markdown text, tags, and an ordered list of videos with captions.
+A site holds two kinds of entry: **posts** and **galleries**. Both have Markdown text, tags, and an ordered list of photos and videos with captions.
 
 * New entries are drafts. `POST .../publish` and `POST .../unpublish` switch them.
 * `PUT` replaces the whole entry. Only the slug is kept when it is left out.
 * Videos are YouTube or Vimeo links. Responses include an `embedUrl` that is safe to put in an iframe.
+* Photos are uploaded to the site's library first, then added to entries by id. A photo that is still used cannot be deleted.
 * Every lookup of content takes the site id as well as the content id.
 
+### Photos
+Uploads can be JPEG, PNG, WebP or HEIC, up to 25 MB and 60 megapixels. Each one is stored as WebP in up to three sizes (longest side 480, 1200 and 2400 pixels). The original is not kept, and location and camera details are removed.
+
+Files live in a publicly readable S3-compatible bucket. Docker Compose starts a local one. For Cloudflare R2, set these environment variables:
+
+| Variable | Value |
+|---|---|
+| `Media__ServiceUrl` | `https://ACCOUNT_ID.r2.cloudflarestorage.com` |
+| `Media__AccessKey`, `Media__SecretKey` | An R2 API token with read and write access to the bucket |
+| `Media__Bucket` | The bucket's name |
+| `Media__PublicBaseUrl` | The bucket's public address, such as `https://media.example.com` |
+
+Without them the API still runs, but uploads return 503.
+
 ## Tests
-Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres container, so Docker must be running.
+Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres and storage containers, so Docker must be running.
 
 ## Getting started
 1. Clone the git repository.

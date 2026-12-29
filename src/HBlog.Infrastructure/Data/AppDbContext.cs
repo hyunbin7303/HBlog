@@ -22,6 +22,7 @@ namespace HBlog.Infrastructure.Data
         public DbSet<Membership> Memberships { get; set; }
         public DbSet<Entry> Entries { get; set; }
         public DbSet<Tag> Tags { get; set; }
+        public DbSet<MediaFile> Media { get; set; }
 
         // Dates are written in UTC but the columns do not record that. Marking them on read
         // makes the JSON end in "Z", so browsers do not treat them as local time.

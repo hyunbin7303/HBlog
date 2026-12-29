@@ -1,3 +1,4 @@
+using HBlog.Application.Media;
 using HBlog.Application.Queries.Entries;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.ValueObjects;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HBlog.Infrastructure.Repositories;
 
-public class EntryReader(AppDbContext context) : IEntryReader
+public class EntryReader(AppDbContext context, IMediaStorage storage) : IEntryReader
 {
     public async Task<PagedDto<EntrySummaryDto>> ListAsync(Guid siteId, EntryListQuery query, CancellationToken ct)
     {
@@ -26,13 +27,20 @@ public class EntryReader(AppDbContext context) : IEntryReader
         }
 
         var total = await entries.CountAsync(ct);
-        var items = await entries
+        var rows = await entries
             .OrderByDescending(e => e.PublishedAt ?? e.CreatedAt).ThenByDescending(e => e.Id)
             .Skip((query.Page - 1) * query.PageSize).Take(query.PageSize)
-            .Select(e => new EntrySummaryDto(
-                e.Id, e.Type, e.Title, e.Slug.Value, e.Excerpt, e.Status, e.PublishedAt, e.CreatedAt, e.UpdatedAt,
-                e.Tags.OrderBy(t => t.Name).Select(t => new EntryTagDto(t.Name, t.Slug.Value)).ToList()))
+            .Select(e => new
+            {
+                e.Id, e.Type, e.Title, Slug = e.Slug.Value, e.Excerpt, e.Status, e.PublishedAt, e.CreatedAt, e.UpdatedAt,
+                Cover = e.Items.Where(i => i.PhotoId != null).OrderBy(i => i.Position).Select(i => i.Photo).FirstOrDefault(),
+                Tags = e.Tags.OrderBy(t => t.Name).Select(t => new EntryTagDto(t.Name, t.Slug.Value)).ToList(),
+            })
             .ToListAsync(ct);
+
+        var items = rows.ConvertAll(e => new EntrySummaryDto(
+            e.Id, e.Type, e.Title, e.Slug, e.Excerpt, e.Status, e.PublishedAt, e.CreatedAt, e.UpdatedAt,
+            e.Cover?.ToDto(storage), e.Tags));
 
         return new PagedDto<EntrySummaryDto>(items, total, query.Page, query.PageSize);
     }

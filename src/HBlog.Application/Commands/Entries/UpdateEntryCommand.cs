@@ -1,3 +1,4 @@
+using HBlog.Application.Media;
 using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Repositories;
@@ -8,7 +9,7 @@ namespace HBlog.Application.Commands.Entries;
 
 public record UpdateEntryCommand(Guid SiteId, Guid EntryId, EntrySaveDto Entry) : IRequest<ServiceResult<EntryDto>>;
 
-public class UpdateEntryCommandHandler(IEntryRepository entries) : IRequestHandler<UpdateEntryCommand, ServiceResult<EntryDto>>
+public class UpdateEntryCommandHandler(IEntryRepository entries, IMediaRepository media, IMediaStorage storage) : IRequestHandler<UpdateEntryCommand, ServiceResult<EntryDto>>
 {
     public async Task<ServiceResult<EntryDto>> Handle(UpdateEntryCommand request, CancellationToken ct)
     {
@@ -18,10 +19,10 @@ public class UpdateEntryCommandHandler(IEntryRepository entries) : IRequestHandl
 
         // The slug never follows the title, because that would break links people already shared.
         var slug = string.IsNullOrWhiteSpace(request.Entry.Slug) ? entry.Slug : Slug.FromValue(request.Entry.Slug);
-        entry.Update(slug, await entries.BuildAsync(request.SiteId, request.Entry, ct));
+        entry.Update(slug, await entries.BuildAsync(media, request.SiteId, request.Entry, ct));
 
         return await entries.TrySaveAsync(ct)
-            ? ServiceResult.Success(entry.ToDto())
+            ? ServiceResult.Success(entry.ToDto(storage))
             : ServiceResult.Fail<EntryDto>(ServiceError.Conflict, EntryContentBuilder.ConflictMessage);
     }
 }

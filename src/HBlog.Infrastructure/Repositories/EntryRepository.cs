@@ -14,7 +14,7 @@ public class EntryRepository(AppDbContext context) : IEntryRepository
 
     public Task<Entry?> GetAsync(Guid siteId, Guid entryId, CancellationToken ct)
         => context.Entries
-            .Include(e => e.Items)
+            .Include(e => e.Items).ThenInclude(i => i.Photo)
             .Include(e => e.Tags)
             .Include(e => e.Author)
             .AsSplitQuery()

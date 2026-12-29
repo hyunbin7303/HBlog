@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Entities;
 using HBlog.Infrastructure.Data;
@@ -22,16 +24,26 @@ public class ApiFixture
     private const string Password = "Testing1234";
     private static readonly PostgreSqlContainer Postgres = new PostgreSqlBuilder("postgres:18").Build();
 
+    private const string StorageImage = "chrislusf/seaweedfs:4.59";
+    private static readonly IContainer Storage = new ContainerBuilder(StorageImage)
+        .WithCommand("server", "-s3", "-dir=/data")
+        .WithPortBinding(8333, true)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(8333).ForPath("/")))
+        .Build();
+
     public static WebApplicationFactory<Program> Api { get; private set; } = null!;
 
     [OneTimeSetUp]
     public async Task StartAsync()
     {
-        await Postgres.StartAsync();
+        await Task.WhenAll(Postgres.StartAsync(), Storage.StartAsync());
+        var storageUrl = $"http://{Storage.Hostname}:{Storage.GetMappedPublicPort(8333)}";
         Api = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:DefaultConnection", Postgres.GetConnectionString());
+            builder.UseSetting("Media:ServiceUrl", storageUrl);
+            builder.UseSetting("Media:PublicBaseUrl", storageUrl + "/hblog-media");
         });
         Api.CreateClient().Dispose();
     }
@@ -41,6 +53,7 @@ public class ApiFixture
     {
         if (Api is not null) await Api.DisposeAsync();
         await Postgres.DisposeAsync();
+        await Storage.DisposeAsync();
     }
 
     /// <summary>Registers a new account and returns a client signed in as it.</summary>

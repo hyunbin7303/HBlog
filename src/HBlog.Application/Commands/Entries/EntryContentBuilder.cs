@@ -10,9 +10,22 @@ internal static class EntryContentBuilder
 {
     public const string ConflictMessage = "That slug is already in use, or someone else saved at the same time. Please try again.";
 
-    public static async Task<EntryContent> BuildAsync(this IEntryRepository entries, Guid siteId, EntrySaveDto dto, CancellationToken ct)
+    public static async Task<EntryContent> BuildAsync(
+        this IEntryRepository entries, IMediaRepository media, Guid siteId, EntrySaveDto dto, CancellationToken ct)
     {
-        var items = (dto.Items ?? []).Where(i => i is not null).Select(i => (VideoLink.Parse(i.VideoUrl), i.Caption)).ToList();
+        var wanted = (dto.Items ?? []).Where(i => i is not null).ToList();
+        if (wanted.Count > Entry.MaxItems)
+            throw new DomainException($"An entry can hold up to {Entry.MaxItems} items");
+
+        var photoIds = wanted.Where(i => i.MediaId is not null).Select(i => i.MediaId!.Value).Distinct().ToList();
+        var photos = photoIds.Count == 0 ? [] : (await media.GetManyAsync(siteId, photoIds, ct)).ToDictionary(m => m.Id);
+        if (photos.Count != photoIds.Count)
+            throw new DomainException("A photo was not found in this site's library");
+
+        var items = wanted.ConvertAll(i => new EntryItemContent(
+            i.MediaId is { } id ? photos[id] : null,
+            string.IsNullOrWhiteSpace(i.VideoUrl) ? null : VideoLink.Parse(i.VideoUrl),
+            i.Caption));
         return new EntryContent(dto.Title, dto.Excerpt, dto.Body, items, await entries.ResolveTagsAsync(siteId, dto.Tags ?? [], ct));
     }
 

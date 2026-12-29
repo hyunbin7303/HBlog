@@ -20,6 +20,7 @@ namespace HBlog.Api.Controllers
             {
                 ServiceError.NotFound => StatusCodes.Status404NotFound,
                 ServiceError.Conflict => StatusCodes.Status409Conflict,
+                ServiceError.Unavailable => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status400BadRequest,
             });
     }

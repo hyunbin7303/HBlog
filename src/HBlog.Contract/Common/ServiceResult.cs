@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace HBlog.Contract.Common;
 
-public enum ServiceError { Invalid, NotFound, Conflict }
+public enum ServiceError { Invalid, NotFound, Conflict, Unavailable }
 
 public struct ServiceResult : IResult
 {

@@ -30,9 +30,11 @@ internal class EntryItemConfiguration : IEntityTypeConfiguration<EntryItem>
 {
     public void Configure(EntityTypeBuilder<EntryItem> builder)
     {
-        builder.ToTable("EntryItems");
+        builder.ToTable("EntryItems", t => t.HasCheckConstraint(
+            "CK_EntryItems_PhotoOrVideo", "(\"PhotoId\" IS NULL) <> (\"VideoUrl\" IS NULL)"));
+        builder.HasOne(i => i.Photo).WithMany().HasForeignKey(i => i.PhotoId).OnDelete(DeleteBehavior.Restrict);
         builder.Property(i => i.Id).ValueGeneratedNever();
-        builder.Property(i => i.Video).HasConversion(v => v.Url, v => VideoLink.Parse(v)).HasColumnName("VideoUrl").HasMaxLength(200);
+        builder.Property(i => i.Video).HasConversion(v => v!.Url, v => VideoLink.Parse(v)).HasColumnName("VideoUrl").HasMaxLength(200);
         builder.Property(i => i.Caption).HasMaxLength(EntryItem.CaptionMaxLength);
     }
 }

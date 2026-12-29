@@ -1,3 +1,4 @@
+using HBlog.Application.Media;
 using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Repositories;
@@ -15,11 +16,11 @@ public class GetEntriesQueryHandler(IEntryReader reader) : IRequestHandler<GetEn
 
 public record GetEntryQuery(Guid SiteId, Guid EntryId) : IRequest<ServiceResult<EntryDto>>;
 
-public class GetEntryQueryHandler(IEntryRepository entries) : IRequestHandler<GetEntryQuery, ServiceResult<EntryDto>>
+public class GetEntryQueryHandler(IEntryRepository entries, IMediaStorage storage) : IRequestHandler<GetEntryQuery, ServiceResult<EntryDto>>
 {
     public async Task<ServiceResult<EntryDto>> Handle(GetEntryQuery request, CancellationToken ct)
         => await entries.GetAsync(request.SiteId, request.EntryId, ct) is { } entry
-            ? ServiceResult.Success(entry.ToDto())
+            ? ServiceResult.Success(entry.ToDto(storage))
             : ServiceResult.Fail<EntryDto>(ServiceError.NotFound, "Entry not found.");
 }
 

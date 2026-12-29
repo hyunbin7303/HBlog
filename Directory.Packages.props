@@ -19,6 +19,9 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <!-- Identity & Security -->
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
+    <!-- Photos -->
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
+    <PackageVersion Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" />
     <!-- AutoMapper & MediatR -->
     <PackageVersion Include="AutoMapper" Version="17.0.0" />
     <PackageVersion Include="MediatR" Version="15.0.0" />
