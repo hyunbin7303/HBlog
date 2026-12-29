@@ -1047,7 +1047,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Starts at 1, which is also the default. */
                     Page?: number;
+                    /** @description Up to 100. The default is 20. */
                     PageSize?: number;
                 };
                 header?: never;

@@ -12,6 +12,7 @@ public interface IApiKeyRepository
     Task AddAsync(ApiKey key, CancellationToken ct);
     /// <returns>False when the site has no such key.</returns>
     Task<bool> RemoveAsync(Guid siteId, Guid keyId, CancellationToken ct);
-    /// <summary>Looks up a key a frontend sent and notes that it was used.</summary>
-    Task<ApiKeyAccess?> UseAsync(string value, CancellationToken ct);
+    /// <summary>Looks up a key that was sent with a request.</summary>
+    /// <param name="countAsUse">Whether to remember that the key was used.</param>
+    Task<ApiKeyAccess?> UseAsync(string value, bool countAsUse, CancellationToken ct);
 }

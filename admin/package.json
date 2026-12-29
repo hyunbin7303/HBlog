@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "types": "openapi-typescript ${API_URL:-http://localhost:8090}/openapi/v1.json -o src/api/schema.d.ts"
+    "types": "openapi-typescript ${API_URL:-http://localhost:8090}/openapi/v1.json -o src/api/schema.d.ts && openapi-typescript ${API_URL:-http://localhost:8090}/openapi/public.json -o src/api/public.d.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

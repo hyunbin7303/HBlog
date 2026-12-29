@@ -71,7 +71,7 @@ People's own websites read from `/v1`. It is read-only and returns published con
 curl -H "X-Api-Key: hb_..." http://localhost:8090/v1/posts
 ```
 
-* Owners create keys on the settings page of the admin screen. A key reads one site and is not a secret, because websites carry it in code that visitors can open.
+* Owners create keys on the Website page of the admin screen, which also has ready-made instructions for AI tools and a connection check. A key reads one site and is not a secret, because websites carry it in code that visitors can open.
 * Owners can list the websites that may use the keys. Browsers on other websites get a 403. An empty list allows any website, and localhost always works.
 * `html` is sanitized: scripts, frames, forms and styles are removed.
 * Answers may be cached for a minute. Each visitor address can make 600 requests a minute (`PublicApi__RequestsPerMinute`).
@@ -89,10 +89,12 @@ cd admin
 npm install
 npm run dev      # http://localhost:5173/admin/
 npm test
-npm run types    # after changing the API: regenerates src/api/schema.d.ts
+npm run types    # after changing the API: regenerates src/api/*.d.ts
 ```
 
 Set `API_URL` if the API is not at `http://localhost:8090`.
+
+The instructions for AI tools are in `src/prompt.ts`. Their examples are type-checked against the public API, so `npm run build` fails when they no longer match.
 
 The visual editor saves Markdown. Text with HTML tags or linked photos opens in Markdown mode, because the visual editor cannot keep those.
 

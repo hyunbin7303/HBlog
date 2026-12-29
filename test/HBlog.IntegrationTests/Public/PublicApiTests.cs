@@ -132,7 +132,7 @@ public class PublicApiTests
         {
             var response = await client.GetAsync("/v1/posts");
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
-            Assert.That((await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail, Does.Contain("site's settings"));
+            Assert.That((await response.Content.ReadFromJsonAsync<ProblemDetails>())!.Detail, Does.Contain("Website page"));
         }
     }
 
@@ -155,6 +155,21 @@ public class PublicApiTests
         Assert.That(connection!.AllowedOrigins, Is.EqualTo(new[] { "https://example.com" }));
         Assert.That(connection.Keys.Single().LastUsedAt, Is.Not.Null);
         Assert.That((await AllowAsync(owner, "nonsense")).StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+    }
+
+    [Test]
+    public async Task Testing_a_key_in_the_admin_screen_does_not_count_as_use()
+    {
+        var (owner, web, key) = await StartAsync();
+        async Task<DateTime?> LastUsed() => (await owner.Http.GetFromJsonAsync<ConnectionDto>($"/api/sites/{owner.Site.Id}/connection"))!.Keys.Single().LastUsedAt;
+
+        var test = Website(key.Value);
+        test.DefaultRequestHeaders.Add("Sec-Fetch-Site", "same-origin");
+        (await test.GetAsync("/v1/site")).EnsureSuccessStatusCode();
+        Assert.That(await LastUsed(), Is.Null);
+
+        (await web.GetAsync("/v1/site")).EnsureSuccessStatusCode();
+        Assert.That(await LastUsed(), Is.Not.Null);
     }
 
     [Test]

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api, call, type Member, type Role } from '../api/client';
 import { useSession } from '../api/session';
-import { Connection } from '../components/Connection';
 import { Field, Loading, Problem } from '../components/ui';
 import { useSite } from './SiteLayout';
 
@@ -14,7 +13,6 @@ export function SettingsPage() {
     <>
       <div className="page-head"><h1>Settings</h1></div>
       {isOwner ? <SiteForm /> : <p className="muted">Only an owner can change these settings.</p>}
-      <Connection isOwner={isOwner} />
       <Members isOwner={isOwner} />
     </>
   );

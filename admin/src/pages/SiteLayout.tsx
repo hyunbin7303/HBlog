@@ -20,6 +20,7 @@ export function SiteLayout() {
         <NavLink to="posts">Posts</NavLink>
         <NavLink to="galleries">Galleries</NavLink>
         <NavLink to="photos">Photos</NavLink>
+        <NavLink to="website">Website</NavLink>
         <NavLink to="settings">Settings</NavLink>
       </nav>
       <main key={siteId}><Outlet context={site.data} /></main>

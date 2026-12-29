@@ -20,7 +20,7 @@ public class ApiKeyRepository(AppDbContext context) : IApiKeyRepository
     public async Task<bool> RemoveAsync(Guid siteId, Guid keyId, CancellationToken ct)
         => await context.ApiKeys.Where(k => k.SiteId == siteId && k.Id == keyId).ExecuteDeleteAsync(ct) > 0;
 
-    public async Task<ApiKeyAccess?> UseAsync(string value, CancellationToken ct)
+    public async Task<ApiKeyAccess?> UseAsync(string value, bool countAsUse, CancellationToken ct)
     {
         var found = await context.ApiKeys
             .Where(k => k.Value == value)
@@ -30,7 +30,7 @@ public class ApiKeyRepository(AppDbContext context) : IApiKeyRepository
 
         // Once an hour is precise enough and saves a write on every page view.
         var now = DateTime.UtcNow;
-        if (found.LastUsedAt is null || found.LastUsedAt < now.AddHours(-1))
+        if (countAsUse && (found.LastUsedAt is null || found.LastUsedAt < now.AddHours(-1)))
             await context.ApiKeys.Where(k => k.Id == found.Id).ExecuteUpdateAsync(k => k.SetProperty(x => x.LastUsedAt, now), ct);
 
         return new ApiKeyAccess(found.SiteId, found.AllowedOrigins);

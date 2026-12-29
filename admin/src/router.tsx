@@ -6,6 +6,7 @@ import { PhotosPage } from './pages/PhotosPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SiteLayout } from './pages/SiteLayout';
 import { SitesPage } from './pages/SitesPage';
+import { WebsitePage } from './pages/WebsitePage';
 import { Loading, Problem } from './components/ui';
 
 // The editor is most of the app's size, so lists and photos do not wait for it.
@@ -29,6 +30,7 @@ export const router = createBrowserRouter(
             { path: 'galleries', element: <EntriesPage key="Gallery" type="Gallery" /> },
             { path: 'galleries/:entryId', element: editor('Gallery') },
             { path: 'photos', element: <PhotosPage /> },
+            { path: 'website', element: <WebsitePage /> },
             { path: 'settings', element: <SettingsPage /> },
           ],
         },

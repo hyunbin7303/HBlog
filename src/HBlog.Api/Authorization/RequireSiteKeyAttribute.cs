@@ -25,14 +25,16 @@ public sealed class RequireSiteKeyAttribute : Attribute, IAsyncAuthorizationFilt
         var key = http.Request.Headers[Header].ToString().Trim();
         if (key.Length == 0)
         {
-            context.Result = Refuse(StatusCodes.Status401Unauthorized, $"Send the site's key in the {Header} header. Keys are in the site's settings.");
+            context.Result = Refuse(StatusCodes.Status401Unauthorized, $"Send the site's key in the {Header} header. Keys are on the Website page of the admin screen.");
             return;
         }
 
-        var access = await http.RequestServices.GetRequiredService<IApiKeyRepository>().UseAsync(key, http.RequestAborted);
+        // The admin screen tests keys too. That must not look like a website using them.
+        var fromAdminScreen = http.Request.Headers["Sec-Fetch-Site"] == "same-origin";
+        var access = await http.RequestServices.GetRequiredService<IApiKeyRepository>().UseAsync(key, !fromAdminScreen, http.RequestAborted);
         if (access is null)
         {
-            context.Result = Refuse(StatusCodes.Status401Unauthorized, "This key does not exist or was deleted. Copy a current one from the site's settings.");
+            context.Result = Refuse(StatusCodes.Status401Unauthorized, "This key does not exist or was deleted. Copy a current one from the Website page of the admin screen.");
             return;
         }
 
@@ -41,7 +43,7 @@ public sealed class RequireSiteKeyAttribute : Attribute, IAsyncAuthorizationFilt
         if (origin.Length > 0 && access.AllowedOrigins.Count > 0
             && !access.AllowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase) && !WebOrigin.IsLocal(origin))
         {
-            context.Result = Refuse(StatusCodes.Status403Forbidden, $"{origin} is not on this site's list of allowed websites. Add it in the site's settings.");
+            context.Result = Refuse(StatusCodes.Status403Forbidden, $"{origin} is not on this site's list of allowed websites. Add it on the Website page of the admin screen.");
             return;
         }
 

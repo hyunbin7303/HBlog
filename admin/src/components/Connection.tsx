@@ -4,14 +4,19 @@ import { api, call } from '../api/client';
 import { useSite } from '../pages/SiteLayout';
 import { Field, formatDate, Loading, Problem } from './ui';
 
-/** What someone's own website needs to show this site's content. */
+export const connectionQuery = (siteId: string) => ({
+  queryKey: ['connection', siteId],
+  queryFn: () => call(api.GET('/api/sites/{siteId}/connection', { params: { path: { siteId } } })),
+});
+
+/** The keys and websites that may read this site's content. */
 export function Connection({ isOwner }: { isOwner: boolean }) {
   const site = useSite();
   const path = { siteId: site.id };
   const queryClient = useQueryClient();
-  const queryKey = ['connection', site.id];
-  const refresh = () => queryClient.invalidateQueries({ queryKey });
-  const connection = useQuery({ queryKey, queryFn: () => call(api.GET('/api/sites/{siteId}/connection', { params: { path } })) });
+  const query = connectionQuery(site.id);
+  const refresh = () => queryClient.invalidateQueries({ queryKey: query.queryKey });
+  const connection = useQuery(query);
   const [name, setName] = useState('');
   const create = useMutation({
     mutationFn: () => call(api.POST('/api/sites/{siteId}/keys', { params: { path }, body: { name: name.trim() } })),
@@ -24,11 +29,10 @@ export function Connection({ isOwner }: { isOwner: boolean }) {
 
   return (
     <section>
-      <h2>Connect your website</h2>
+      <h2>Keys</h2>
       <p className="muted">
-        Your website reads published posts and galleries from <code>{window.location.origin}/v1</code> with a key.
-        Keys can only read, so it is fine that visitors can find them in your website’s code.{' '}
-        <a href="/scalar/public" target="_blank" rel="noreferrer">API guide</a>
+        A key lets a website read this site’s published posts and galleries. Keys can only read, so it is fine that
+        visitors can find them in your website’s code.
       </p>
       {connection.isPending && <Loading />}
       <Problem error={connection.error ?? remove.error} />
@@ -64,16 +68,16 @@ export function Connection({ isOwner }: { isOwner: boolean }) {
   );
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [state, setState] = useState('Copy');
+export function CopyButton({ text, label, children = 'Copy', primary }: { text: string; label?: string; children?: string; primary?: boolean }) {
+  const [state, setState] = useState<string | null>(null);
   return (
-    <button type="button" aria-label={label} onClick={() => {
+    <button type="button" aria-label={label} className={primary ? 'primary' : undefined} onClick={() => {
       // Browsers allow copying only on https and localhost.
       const copied = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error());
       copied.then(() => setState('Copied'), () => setState('Select it to copy'));
-      setTimeout(() => setState('Copy'), 2500);
+      setTimeout(() => setState(null), 2500);
     }}>
-      <span role="status">{state}</span>
+      <span aria-live="polite">{state ?? children}</span>
     </button>
   );
 }
