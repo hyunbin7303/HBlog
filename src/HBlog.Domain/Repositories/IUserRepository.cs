@@ -9,6 +9,7 @@ namespace HBlog.Domain.Repositories
         Task<User> GetUserByIdAsync(Guid id);
         Task<User> GetUserByUsernameAsync(string username);
         Task<User> GetUserByEmailAsync(string email);
+        Task TouchLastActiveAsync(Guid id);
         Task<bool> SoftDeleteAsync(User user);
     }
 }

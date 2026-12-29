@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HBlog.Infrastructure.Data
 {
-    public class IdentityContext : IdentityDbContext<User, AppRole, Guid,
+    public class AppDbContext : IdentityDbContext<User, AppRole, Guid,
         IdentityUserClaim<Guid>, AppUserRole, IdentityUserLogin<Guid>,
         IdentityRoleClaim<Guid>, IdentityUserToken<Guid>>
     {
-        public IdentityContext()
+        public AppDbContext()
         {
         }
         
-        public IdentityContext(DbContextOptions<IdentityContext> options) : base(options)
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 

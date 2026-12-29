@@ -11,15 +11,15 @@ namespace HBlog.UnitTests.Repositories
 {
     public class UserRepositoryTest : IDisposable
     {
-        private readonly IdentityContext _context;
+        private readonly AppDbContext _context;
         private readonly IUserRepository _userRepository;
         private readonly List<User> _seededUsers;
         public UserRepositoryTest()
         {
-            var dbContextOptions = new DbContextOptionsBuilder<IdentityContext>()
+            var dbContextOptions = new DbContextOptionsBuilder<AppDbContext>()
                 .UseInMemoryDatabase(databaseName: $"TestingUserRepo_{Guid.NewGuid()}").Options;
 
-            _context = new IdentityContext(dbContextOptions);
+            _context = new AppDbContext(dbContextOptions);
 
             _seededUsers = MockUserRepository.SampleValidUserData(3).ToList();
             _context.Users.AddRange(_seededUsers);

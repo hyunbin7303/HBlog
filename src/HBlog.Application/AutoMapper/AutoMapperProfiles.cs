@@ -9,24 +9,15 @@ namespace HBlog.Application.Automapper
     {
         public AutoMapperProfiles()
         {
-            CreateMap<Tag, TagDto>()
-                .ForMember(dest => dest.TagId, opt => opt.MapFrom(s => s.Id));
 
             CreateMap<User, UserDto>()
                 .ForMember(dest => dest.PhotoUrl, opt => opt.MapFrom(src => src.Photos.FirstOrDefault(x => x.IsMain).Url))
                 .ForMember(dest => dest.Age, opt => opt.MapFrom(src => src.DateOfBirth.CalculateAge()));
 
             CreateMap<Photo, PhotoDto>();
-            CreateMap<Post, PostDisplayDto>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName))
-                .ForMember(dest => dest.Tags, opt => opt.MapFrom(Post => Post.Tags.Select(x => x)));
-            CreateMap<Post, PostDisplayDetailsDto>()
-                .ForMember(dest => dest.Tags, opt => opt.MapFrom(Post => Post.Tags.Select(x => x)));
 
             CreateMap<UserUpdateDto, User>();
             CreateMap<RegisterDto, User>();
-            CreateMap<PostUpdateDto, Post>();
-            CreateMap<PostCreateDto, Post>();
         }
     }
 }

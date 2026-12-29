@@ -6,8 +6,8 @@ namespace HBlog.Infrastructure.Repositories
 {
     public class UserRepository : IUserRepository
     {
-        private readonly IdentityContext _dbContext;
-        public UserRepository(IdentityContext dbContext)
+        private readonly AppDbContext _dbContext;
+        public UserRepository(AppDbContext dbContext)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
@@ -41,6 +41,12 @@ namespace HBlog.Infrastructure.Repositories
         {
             _dbContext.Entry(user).State = EntityState.Modified;
         }
+
+        // Updates in the database directly: saving tracked entities here would also
+        // flush whatever a failed request left behind in the shared context.
+        public Task TouchLastActiveAsync(Guid id)
+            => _dbContext.Users.Where(u => u.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.LastActive, DateTimeOffset.UtcNow));
 
         public async Task<bool> SoftDeleteAsync(User user)
         {

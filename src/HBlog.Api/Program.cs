@@ -58,25 +58,16 @@ public class Program
         });
         builder.Services.AddOpenApi();
 
-        builder.Services.AddDbContext<IdentityContext>((_, opt) =>
+        builder.Services.AddDbContext<AppDbContext>((_, opt) =>
         {
             opt.UseNpgsql(_connStr, config =>
             {
                 config.CommandTimeout(30);
-                config.MigrationsHistoryTable("__EFMigrationHistory_Identity");
-                config.MigrationsAssembly(typeof(IdentityContext).Assembly);
+                config.MigrationsHistoryTable("__EFMigrationHistory");
+                config.MigrationsAssembly(typeof(AppDbContext).Assembly);
             });
         });
 
-        builder.Services.AddDbContext<BlogContext>((_, opt) =>
-        {
-            opt.UseNpgsql(_connStr, config =>
-            {
-                config.CommandTimeout(30);
-                config.MigrationsHistoryTable("__EFMigrationHistory_Blog");
-                config.MigrationsAssembly(typeof(BlogContext).Assembly);
-            });
-        });
         
         builder.Services.AddCors();
         builder.Services.AddApplicationServices();
@@ -109,7 +100,7 @@ public class Program
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;
 
-        await Seed.SeedData(services, isProd);
+        await Seed.SeedDataAsync(services, isProd);
         await app.RunAsync();
     }
 }

@@ -11,7 +11,6 @@ COPY ["src/HBlog.Domain/*.csproj", "HBlog.Domain/"]
 COPY ["src/HBlog.Application/*.csproj", "HBlog.Application/"]
 COPY ["src/HBlog.Contract/*.csproj", "HBlog.Contract/"]
 COPY ["src/HBlog.Infrastructure/*.csproj", "HBlog.Infrastructure/"]
-COPY ["src/HBlog.Infrastructure/Data/PostSeedData.json", "HBlog.Infrastructure/Data/"]
 COPY ["src/HBlog.Infrastructure/Data/UserSeedData.json", "HBlog.Infrastructure/Data/"]
 COPY ["src/HBlog.Api/HBlog.Api.csproj", "HBlog.Api/"]
 RUN dotnet restore "./HBlog.Api/HBlog.Api.csproj"

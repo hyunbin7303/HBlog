@@ -14,9 +14,7 @@ namespace HBlog.Infrastructure.Helpers
 
             var userId = resultContext.HttpContext.User.GetUserId();
             var repo = resultContext.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
-            var user = await repo.GetUserByIdAsync(userId);
-            user.LastActive = DateTime.Now;
-            await repo.SaveAllAsync();
+            await repo.TouchLastActiveAsync(userId);
         }
     }  
 }

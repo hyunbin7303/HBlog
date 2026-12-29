@@ -12,14 +12,9 @@ namespace HBlog.Infrastructure.Extensions
     {
         public static IServiceCollection AddApplicationServices(this IServiceCollection services){
 
-            services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             services.AddScoped<IUserRepository, UserRepository>();
-            services.AddScoped<IPostRepository, PostRepository>();
-            services.AddScoped<ITagRepository, TagRepository>();
-            services.AddScoped<ICategoryRepository, CategoryRepository>();
 
             services.AddScoped<IUserService, UserService>();
-            services.AddScoped<ITagService, TagService>();
 
 
             services.AddScoped<LogUserActivity>();
