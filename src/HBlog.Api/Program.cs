@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #nullable enable
 using HBlog.Api.Extensions;
@@ -61,7 +62,19 @@ public class Program
                 context.ProblemDetails.Extensions.TryAdd("traceId", activity?.Id);
             };
         });
-        builder.Services.AddOpenApi();
+        builder.Services.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
+        {
+            // An optional field adds null to the values of its enum, for every other field too.
+            // The optional field says so itself, so the enum does not have to.
+            foreach (var schema in document.Components?.Schemas?.Values ?? [])
+            {
+                for (var i = (schema.Enum?.Count ?? 0) - 1; i >= 0; i--)
+                {
+                    if (schema.Enum![i] is null || schema.Enum[i].GetValueKind() == JsonValueKind.Null) schema.Enum.RemoveAt(i);
+                }
+            }
+            return Task.CompletedTask;
+        }));
         builder.Services.AddPublicApi(builder.Configuration);
 
         builder.Services.AddDbContext<AppDbContext>((_, opt) =>

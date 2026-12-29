@@ -16,7 +16,7 @@ namespace HBlog.Api.Controllers
     {
         private readonly UserManager<User> _userManager;
         private readonly IExternalIdentityProviderRegistry _providerRegistry;
-        private readonly IOAuthTicketService _ticketService;
+        private readonly InvitedSignUp _signUp;
         public ITokenService _tokenService { get; }
         public IMapper _mapper { get; }
         public AccountController(
@@ -24,28 +24,28 @@ namespace HBlog.Api.Controllers
             ITokenService tokenService,
             IMapper mapper,
             IExternalIdentityProviderRegistry providerRegistry,
-            IOAuthTicketService ticketService)
+            InvitedSignUp signUp)
         {
             _userManager = userManager;
             _tokenService = tokenService;
             _mapper = mapper;
             _providerRegistry = providerRegistry;
-            _ticketService = ticketService;
+            _signUp = signUp;
         }
 
         [HttpPost("account/register")]
-        public async Task<ActionResult<AccountDto>> Register(RegisterDto registerDto)
+        public async Task<ActionResult<AccountDto>> Register(RegisterDto registerDto, CancellationToken ct)
         {
+            // Before anything else, so that strangers cannot find out which names and emails are taken.
+            if (string.IsNullOrWhiteSpace(registerDto.InviteToken) || await _signUp.CheckAsync(registerDto.InviteToken, ct) is null)
+                return BadRequest(InvitedSignUp.BadInvite);
             if (await UserExists(registerDto.UserName)) return BadRequest("Username is taken");
             if (await EmailExists(registerDto.Email)) return BadRequest("Email is taken");
 
             var user = _mapper.Map<User>(registerDto);
 
-            var result = await _userManager.CreateAsync(user, registerDto.Password);
+            var result = await _signUp.CreateAsync(user, registerDto.InviteToken, () => _userManager.CreateAsync(user, registerDto.Password), ct);
             if (!result.Succeeded) return BadRequest(result.Errors);
-
-            var roleResult = await _userManager.AddToRoleAsync(user, "Member");
-            if(!roleResult.Succeeded) return BadRequest(roleResult.Errors);
 
             return Created();
         }
@@ -110,21 +110,22 @@ namespace HBlog.Api.Controllers
         }
 
 
+        // Tickets need a signing key. Asking for them only here keeps passwords working on servers without one.
         [HttpPost("account/oauth/{provider}")]
-        public async Task<ActionResult<object>> OAuthLogin(string provider, OAuthLoginDto dto, CancellationToken ct)
+        public async Task<ActionResult<object>> OAuthLogin(string provider, OAuthLoginDto dto, [FromServices] IOAuthTicketService tickets, CancellationToken ct)
         {
             var handler = _providerRegistry.Find(provider);
             if (handler is null) return BadRequest($"Unsupported OAuth provider: {provider}");
 
             var identity = await handler.VerifyAsync(dto, ct);
             if (identity is null) return Unauthorized401($"Invalid {handler.Name} ID token");
-            return await ResolveOrTicketAsync(identity);
+            return await ResolveOrTicketAsync(identity, tickets);
         }
 
         [HttpPost("account/oauth/complete")]
-        public async Task<ActionResult<AccountDto>> OAuthComplete(OAuthCompleteDto dto)
+        public async Task<ActionResult<AccountDto>> OAuthComplete(OAuthCompleteDto dto, [FromServices] IOAuthTicketService tickets, CancellationToken ct)
         {
-            var identity = _ticketService.Validate(dto.OAuthTicket);
+            var identity = tickets.Validate(dto.OAuthTicket);
             if (identity is null) return Unauthorized401("Invalid or expired oauthTicket");
 
             var existingLink = await _userManager.FindByLoginAsync(identity.Provider, identity.Subject);
@@ -150,6 +151,9 @@ namespace HBlog.Api.Controllers
                 }
             }
 
+            if (string.IsNullOrWhiteSpace(dto.InviteToken) || await _signUp.CheckAsync(dto.InviteToken, ct) is null)
+                return BadRequest(InvitedSignUp.BadInvite);
+
             var email = !string.IsNullOrEmpty(identity.Email) ? identity.Email : dto.Email;
 
             if (await UserExists(dto.UserName)) return Conflict("Username is taken");
@@ -165,20 +169,19 @@ namespace HBlog.Api.Controllers
                 EmailConfirmed = identity.EmailVerified,
             };
 
-            var createResult = await _userManager.CreateAsync(user);
+            var createResult = await _signUp.CreateAsync(user, dto.InviteToken, async () =>
+            {
+                var created = await _userManager.CreateAsync(user);
+                return created.Succeeded
+                    ? await _userManager.AddLoginAsync(user, new UserLoginInfo(identity.Provider, identity.Subject, identity.Provider))
+                    : created;
+            }, ct);
             if (!createResult.Succeeded) return BadRequest(createResult.Errors);
-
-            var roleResult = await _userManager.AddToRoleAsync(user, "Member");
-            if (!roleResult.Succeeded) return BadRequest(roleResult.Errors);
-
-            var loginResult = await _userManager.AddLoginAsync(user,
-                new UserLoginInfo(identity.Provider, identity.Subject, identity.Provider));
-            if (!loginResult.Succeeded) return BadRequest(loginResult.Errors);
 
             return await IssueTokensAsync(user);
         }
 
-        private async Task<ActionResult<object>> ResolveOrTicketAsync(ExternalIdentity identity)
+        private async Task<ActionResult<object>> ResolveOrTicketAsync(ExternalIdentity identity, IOAuthTicketService tickets)
         {
             var user = await _userManager.FindByLoginAsync(identity.Provider, identity.Subject);
             if (user is not null)
@@ -190,7 +193,7 @@ namespace HBlog.Api.Controllers
             return Ok(new OAuthTicketResponseDto
             {
                 Status = "needs_profile",
-                OAuthTicket = _ticketService.Issue(identity),
+                OAuthTicket = tickets.Issue(identity),
             });
         }
 

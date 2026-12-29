@@ -21,7 +21,7 @@ namespace HBlog.IntegrationTests;
 [SetUpFixture]
 public class ApiFixture
 {
-    private const string Password = "Testing1234";
+    public const string Password = "Testing1234";
     private static readonly PostgreSqlContainer Postgres = new PostgreSqlBuilder("postgres:18").Build();
 
     private const string StorageImage = "chrislusf/seaweedfs:4.59";
@@ -32,6 +32,7 @@ public class ApiFixture
         .Build();
 
     public static WebApplicationFactory<Program> Api { get; private set; } = null!;
+    private static Guid _hostSiteId;
 
     [OneTimeSetUp]
     public async Task StartAsync()
@@ -46,6 +47,9 @@ public class ApiFixture
             builder.UseSetting("Media:PublicBaseUrl", storageUrl + "/hblog-media");
         });
         Api.CreateClient().Dispose();
+        var host = Site.Create("Host", "host", await QueryAsync(db => db.Users.Select(u => u.Id).FirstAsync()));
+        await QueryAsync(db => { db.Sites.Add(host); return db.SaveChangesAsync(); });
+        _hostSiteId = host.Id;
     }
 
     [OneTimeTearDown]
@@ -63,8 +67,7 @@ public class ApiFixture
         var email = $"{name}@example.com";
         var client = Api.CreateClient();
 
-        var register = await client.PostAsJsonAsync("/api/account/register",
-            new RegisterDto { UserName = name, Email = email, Password = Password, FirstName = "Test", LastName = "User" });
+        var register = await client.PostAsJsonAsync("/api/account/register", Registration(name, await CreateInviteAsync()));
         register.EnsureSuccessStatusCode();
 
         var login = await client.PostAsJsonAsync("/api/account/login", new LoginDto { UserName = name, Password = Password });
@@ -74,6 +77,19 @@ public class ApiFixture
 
         var id = await QueryAsync(db => db.Users.Where(u => u.UserName == name).Select(u => u.Id).SingleAsync());
         return new TestUser(id, name, email, client);
+    }
+
+    public static RegisterDto Registration(string name, string? invite) => new()
+    {
+        UserName = name, Email = $"{name}@example.com", Password = Password, FirstName = "Test", LastName = "User", InviteToken = invite,
+    };
+
+    /// <summary>An invite to start a site of one's own, from an owner who is always there.</summary>
+    private static async Task<string> CreateInviteAsync()
+    {
+        var (invite, token) = Invite.Create(_hostSiteId, "Tester", null);
+        await QueryAsync(db => { db.Invites.Add(invite); return db.SaveChangesAsync(); });
+        return token;
     }
 
     public static async Task<T> QueryAsync<T>(Func<AppDbContext, Task<T>> query)

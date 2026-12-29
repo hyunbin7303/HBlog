@@ -18,7 +18,7 @@ public class AddMemberCommandHandler(ISiteRepository sites, IUserRepository user
 
         var user = await users.GetUserByEmailAsync(request.Email);
         if (user is null || user.IsDeleted)
-            return ServiceResult.Fail(ServiceError.NotFound, "No account uses that email. Ask them to register first.");
+            return ServiceResult.Fail(ServiceError.NotFound, "No account uses that email. Send them an invite link instead.");
 
         site.AddMember(user.Id, request.Role);
 

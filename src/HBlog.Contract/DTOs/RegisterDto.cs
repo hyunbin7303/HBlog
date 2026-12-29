@@ -9,4 +9,6 @@ public class RegisterDto
     [Required]
     [StringLength(20, MinimumLength =6)]
     public string Password { get; set; }
+    /// <summary>From an invite link, or the setup code for the first account on a new server.</summary>
+    public string? InviteToken { get; set; }
 }

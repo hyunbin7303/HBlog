@@ -1036,6 +1036,199 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sites/{siteId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists invites that are not used yet. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InviteDto"][];
+                        "application/json": components["schemas"]["InviteDto"][];
+                        "text/json": components["schemas"]["InviteDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InviteCreateDto"];
+                    "text/json": components["schemas"]["InviteCreateDto"];
+                    "application/*+json": components["schemas"]["InviteCreateDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InviteCreatedDto"];
+                        "application/json": components["schemas"]["InviteCreatedDto"];
+                        "text/json": components["schemas"]["InviteCreatedDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sites/{siteId}/invites/{inviteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    siteId: string;
+                    inviteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Says what an invite offers. A POST, so that the token stays out of logs. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InviteTokenDto"];
+                    "text/json": components["schemas"]["InviteTokenDto"];
+                    "application/*+json": components["schemas"]["InviteTokenDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InviteOfferDto"];
+                        "application/json": components["schemas"]["InviteOfferDto"];
+                        "text/json": components["schemas"]["InviteOfferDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/invites/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Uses an invite with the account you are signed in to. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InviteTokenDto"];
+                    "text/json": components["schemas"]["InviteTokenDto"];
+                    "application/*+json": components["schemas"]["InviteTokenDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["InviteAcceptedDto"];
+                        "application/json": components["schemas"]["InviteAcceptedDto"];
+                        "text/json": components["schemas"]["InviteAcceptedDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sites/{siteId}/media": {
         parameters: {
             query?: never;
@@ -1728,6 +1921,36 @@ export interface components {
         EntryType: "Post" | "Gallery";
         /** Format: binary */
         IFormFile: string;
+        InviteAcceptedDto: {
+            /** Format: uuid */
+            siteId: string;
+        };
+        InviteCreatedDto: {
+            invite: components["schemas"]["InviteDto"];
+            /** @description Shown only this once. */
+            token: string;
+        };
+        InviteCreateDto: {
+            /** @description Who it is for. */
+            name: string;
+            role: null | components["schemas"]["SiteRole"];
+        };
+        InviteDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: null | components["schemas"]["SiteRole"];
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @description What an invite link offers. Both are null when it only allows creating an account. */
+        InviteOfferDto: {
+            siteName: null | string;
+            role: null | components["schemas"]["SiteRole"];
+        };
+        InviteTokenDto: {
+            token: string;
+        };
         LoginDto: {
             userName?: string;
             password?: string;
@@ -1779,6 +2002,8 @@ export interface components {
             firstName: string;
             lastName: string;
             email: string;
+            /** @description Needed only when this creates an account. */
+            inviteToken?: null | string;
         };
         OAuthLoginDto: {
             idToken: string;
@@ -1826,6 +2051,8 @@ export interface components {
             lastName: string;
             email: string;
             password: string;
+            /** @description From an invite link, or the setup code for the first account on a new server. */
+            inviteToken?: null | string;
         };
         SiteDto: {
             /** Format: uuid */
@@ -1839,10 +2066,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        /**
-         * @description What a member may do on one site. Higher values include everything below them.
-         * @enum {unknown}
-         */
+        /** @enum {unknown} */
         SiteRole: "Editor" | "Owner";
         SiteSaveDto: {
             name: string;

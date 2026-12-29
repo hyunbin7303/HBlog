@@ -1,3 +1,4 @@
+using HBlog.Infrastructure.Authentications;
 using HBlog.Application.Automapper;
 using HBlog.Application.Media;
 using HBlog.Application.Queries.Entries;
@@ -24,6 +25,8 @@ namespace HBlog.Infrastructure.Extensions
             services.AddScoped<IMediaRepository, MediaRepository>();
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
             services.AddScoped<IPublicReader, PublicReader>();
+            services.AddScoped<IInviteRepository, InviteRepository>();
+            services.AddScoped<InvitedSignUp>();
             services.Configure<MediaOptions>(config.GetSection(MediaOptions.SectionName));
             services.AddSingleton<IMediaStorage, S3MediaStorage>();
             services.AddSingleton<IImageProcessor, ImageProcessor>();

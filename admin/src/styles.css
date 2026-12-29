@@ -132,6 +132,8 @@ dialog::backdrop { background: rgb(20 30 45 / .45); }
 .tags li { background: var(--accent-soft); border-radius: 99px; padding-left: 12px; display: flex; align-items: center; }
 .tags button { border: 0; background: none; min-height: 32px; padding: 0 10px; }
 
+.invite-form { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: end; }
+.link-box { display: flex; gap: 10px; }
 .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .prompt { font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; }
 .notice { background: #fdf3dc; color: #6b4a07; border-radius: 6px; padding: 10px 14px; }
@@ -153,6 +155,7 @@ dialog::backdrop { background: rgb(20 30 45 / .45); }
   main { padding: 16px 14px 60px; }
   .items li { flex-wrap: wrap; }
   .items img, .items .no-cover { width: 72px; height: 54px; }
+  .invite-form { grid-template-columns: 1fr; }
   .add-member { grid-template-columns: 1fr auto; }
   .add-member .field { grid-column: 1 / -1; }
   .add-member > select, .add-member > button { margin-top: 0; }

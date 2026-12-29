@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { App } from './App';
 import { EntriesPage } from './pages/EntriesPage';
+import { InvitePage } from './pages/InvitePage';
 import { PhotosPage } from './pages/PhotosPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SiteLayout } from './pages/SiteLayout';
@@ -15,6 +16,7 @@ const editor = (type: 'Post' | 'Gallery') => <Suspense fallback={<Loading />}><E
 
 export const router = createBrowserRouter(
   [
+    { path: '/invite', element: <InvitePage /> },
     {
       path: '/',
       element: <App />,

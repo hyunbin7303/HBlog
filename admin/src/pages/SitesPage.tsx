@@ -21,7 +21,7 @@ export function SitesPage() {
         {!showForm && <button onClick={() => setCreating(true)}>New site</button>}
       </div>
       {sites.data.length === 0 && (
-        <p className="muted">Joining someone else’s site? Ask them to add your email address in their site’s settings.</p>
+        <p className="muted">Joining someone else’s site? Ask them for an invite link.</p>
       )}
       {showForm && <NewSite onCancel={sites.data.length > 0 ? () => setCreating(false) : undefined} />}
       <ul className="rows">

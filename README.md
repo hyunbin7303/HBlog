@@ -34,6 +34,11 @@ Everything belongs to a site, and people reach a site through a membership:
 
 Every route containing `{siteId}` must carry `[RequireSiteRole(...)]`; a test fails if one does not. People who are not members get a 404.
 
+### Accounts are by invite only
+Owners create invite links on the settings page. A link works once, for 7 days, and either adds the person to the site or lets them start their own. Google and Apple sign-up need an invite as well.
+
+Nobody can send an invite on a new, empty server. Set `Registration__SetupCode` to a random text of at least 16 characters (`openssl rand -hex 16`) and open `/admin/invite#YOUR_CODE` to create the first account. The code stops working after that.
+
 ## Content
 A site holds two kinds of entry: **posts** and **galleries**. Both have Markdown text, tags, and an ordered list of photos and videos with captions.
 
@@ -105,7 +110,7 @@ Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres
 1. Clone the git repository.
 2. Turn on Docker Desktop.
 3. From the repository root, start the containers: `docker compose up -d --build`.
-4. Open the admin screen at `http://localhost:8090/admin` and create an account.
+4. Open the admin screen at `http://localhost:8090/admin` and sign in as one of the sample users in `UserSeedData.json`. Their password is in `Seed.cs`.
 5. Open the API docs:
    * Swagger UI: `http://localhost:8090/swagger/index.html`
    * Scalar: `http://localhost:8090/scalar/v1`

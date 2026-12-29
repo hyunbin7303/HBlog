@@ -1,10 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { api, call, signIn } from '../api/client';
 import { Field, Problem } from '../components/ui';
 
-/** With a username it only asks for that person's password. */
-export function SignIn({ username, onDone }: { username?: string; onDone?: () => void }) {
-  const [creating, setCreating] = useState(false);
+/**
+ * With a username it only asks for that person's password. Creating an account needs an
+ * invite; onDone then says whether one was created.
+ */
+export function SignIn({ username, invite, onDone }: { username?: string; invite?: string; onDone?: (created: boolean) => void }) {
+  const [creating, setCreating] = useState(!!invite);
+  // If only signing in fails after that, trying again must not register twice.
+  const registered = useRef<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -17,12 +22,13 @@ export function SignIn({ username, onDone }: { username?: string; onDone?: () =>
     setBusy(true);
     setError(null);
     try {
-      if (creating) {
-        const body = { userName, password, email: get('email'), firstName: get('firstName'), lastName: get('lastName') };
+      if (creating && registered.current !== userName) {
+        const body = { userName, password, email: get('email'), firstName: get('firstName'), lastName: get('lastName'), inviteToken: invite };
         await call(api.POST('/api/account/register', { body }));
+        registered.current = userName;
       }
       await signIn(userName, password);
-      onDone?.();
+      onDone?.(creating);
     } catch (err) {
       setError(err as Error);
       setBusy(false);
@@ -62,12 +68,14 @@ export function SignIn({ username, onDone }: { username?: string; onDone?: () =>
   if (username) return form;
 
   return (
-    <main className="sign-in">
+    <>
       <h1>{creating ? 'Create your account' : 'Sign in to HBlog'}</h1>
       {form}
-      <button className="quiet" onClick={() => { setCreating(!creating); setError(null); }}>
-        {creating ? 'I already have an account' : 'Create an account'}
-      </button>
-    </main>
+      {invite ? (
+        <button className="quiet" onClick={() => { setCreating(!creating); setError(null); }}>
+          {creating ? 'I already have an account' : 'Create an account'}
+        </button>
+      ) : <p className="muted">New here? Ask a site owner for an invite link.</p>}
+    </>
   );
 }

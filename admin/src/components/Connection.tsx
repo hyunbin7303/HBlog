@@ -68,6 +68,7 @@ export function Connection({ isOwner }: { isOwner: boolean }) {
   );
 }
 
+/** Shows for a moment whether copying worked. */
 export function CopyButton({ text, label, children = 'Copy', primary }: { text: string; label?: string; children?: string; primary?: boolean }) {
   const [state, setState] = useState<string | null>(null);
   return (

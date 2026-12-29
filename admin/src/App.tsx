@@ -17,7 +17,7 @@ export function App() {
     if (signedOut) queryClient.clear();
   }, [signedOut, queryClient]);
 
-  if (!session) return <SignIn />;
+  if (!session) return <main className="sign-in"><SignIn /></main>;
 
   async function signOut() {
     // Leaving first gives an editor with unsaved changes the chance to object.
