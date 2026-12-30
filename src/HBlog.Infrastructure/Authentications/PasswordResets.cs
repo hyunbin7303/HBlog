@@ -3,6 +3,7 @@ using HBlog.Contract.Common;
 using HBlog.Contract.DTOs;
 using HBlog.Domain.Entities;
 using HBlog.Infrastructure.Data;
+using HBlog.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,8 +23,7 @@ public class PasswordResets(AppDbContext context, UserManager<User> users)
 
     public async Task<ServiceResult<PasswordResetCreatedDto>> CreateAsync(string account, Guid adminId, CancellationToken ct)
     {
-        account = account.Trim();
-        var user = await users.FindByNameAsync(account) ?? await users.FindByEmailAsync(account);
+        var user = await users.FindByNameOrEmailAsync(account);
         if (user is null || user.IsDeleted)
             return ServiceResult.Fail<PasswordResetCreatedDto>(ServiceError.NotFound, "No account has that username or email.");
 

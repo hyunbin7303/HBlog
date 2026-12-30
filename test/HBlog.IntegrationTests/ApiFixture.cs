@@ -43,8 +43,13 @@ public class ApiFixture
         {
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:DefaultConnection", Postgres.GetConnectionString());
+            // Every setting, so that real ones saved on a developer's computer are never used.
             builder.UseSetting("Media:ServiceUrl", storageUrl);
             builder.UseSetting("Media:PublicBaseUrl", storageUrl + "/hblog-media");
+            builder.UseSetting("Media:Bucket", "hblog-media");
+            builder.UseSetting("Media:AccessKey", "test");
+            builder.UseSetting("Media:SecretKey", "test");
+            builder.UseSetting("Media:CreateBucket", "true");
         });
         Api.CreateClient().Dispose();
         var host = Site.Create("Host", "host", await QueryAsync(db => db.Users.Select(u => u.Id).FirstAsync()));

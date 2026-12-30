@@ -121,6 +121,8 @@ Run `dotnet test src/HBlog.slnx`. The integration tests start their own Postgres
    * Scalar: `http://localhost:8090/scalar/v1`
 6. Get an authentication token by calling the `/account/login` endpoint with your seeded test user credentials.
 
+To put it online, follow [Going live](docs/going-live.md).
+
 ### OAuth configuration
 The `/account/oauth/{provider}` endpoints validate ID tokens against a configured audience list. Set these before running the OAuth flows:
 

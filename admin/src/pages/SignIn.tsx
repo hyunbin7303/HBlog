@@ -40,7 +40,7 @@ export function SignIn({ username, invite, onDone }: { username?: string; invite
       {username ? (
         <input type="hidden" name="userName" autoComplete="username" value={username} />
       ) : (
-        <Field label="Username">
+        <Field label={creating ? 'Username' : 'Username or email'}>
           <input name="userName" autoComplete="username" autoCapitalize="none" required autoFocus />
         </Field>
       )}

@@ -69,7 +69,7 @@ export async function signIn(userName: string, password: string) {
     const account = await call(api.POST('/api/account/login', { body: { userName: userName.trim(), password } }));
     saveAccount(account);
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) throw new ApiError('That username and password do not match.', 401);
+    if (e instanceof ApiError && e.status === 401) throw new ApiError('Those sign-in details do not match an account.', 401);
     throw e;
   }
 }

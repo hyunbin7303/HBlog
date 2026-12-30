@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using HBlog.Infrastructure.Extensions;
+using AutoMapper;
 using HBlog.Contract.DTOs;
 using HBlog.Contract.DTOs.OAuth;
 using HBlog.Domain.Entities;
@@ -53,7 +54,7 @@ namespace HBlog.Api.Controllers
         [HttpPost("account/login")]
         public async Task<ActionResult<AccountDto>> Login(LoginDto loginDto)
         {
-            var user = await _userManager.FindByNameAsync(loginDto.UserName);
+            var user = await _userManager.FindByNameOrEmailAsync(loginDto.UserName);
             if (user == null) return Unauthorized(new Microsoft.AspNetCore.Mvc.ProblemDetails { Status = (int)HttpStatusCode.Unauthorized, Title = "Unauthorized", Detail = "Invalid username" });
 
             var result = await _userManager.CheckPasswordAsync(user, loginDto.Password);
